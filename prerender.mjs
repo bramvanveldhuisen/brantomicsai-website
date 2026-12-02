@@ -1,17 +1,49 @@
-// Genereert per route een eigen dist/<route>/index.html met de juiste <title>/meta-tags
-// al aanwezig in de statische HTML — nodig omdat <SEO> (src/components/SEO.tsx) die tags
-// pas via useEffect zet, dus crawlers/linkpreviews zonder JS-uitvoering zagen tot nu toe
-// altijd de generieke shell-titel ("Brantomics AI — preview"). React hydrateert de pagina
-// hierna gewoon opnieuw (createRoot vervangt #root client-side), dus de body zelf hoeft hier
-// niet server-side gerenderd te worden — alleen de <head> moet al kloppen bij binnenkomst.
+// Genereert per route een eigen dist/<route>/index.html waarin alles al staat: de <title> en
+// meta-tags, en de volledige pagina in #root. Zo lezen Bing, AI-zoekers en linkpreviews de site
+// zonder JavaScript uit te voeren. In de browser neemt React deze HTML over (hydrateRoot in
+// src/main.tsx). De pagina's worden getekend door src/entry-server.tsx.
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "vite";
+
+process.env.NODE_ENV = "production";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, "dist");
+const DIST_SSR = join(__dirname, "dist-ssr");
 const SITE_URL = "https://brantomicsai.nl";
+const DEELFOTO = `${SITE_URL}/deelfoto.jpg`;
+const DEELFOTO_ALT = "Brantomics AI: Minder regelwerk. Meer tijd. Met een foto van Tom Vaessen en Bram van Veldhuisen.";
+
+// Alleen gegevens die ook zichtbaar op de site staan (footer, contact en over ons).
+const ORGANISATIE = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organisatie`,
+  name: "Brantomics AI",
+  legalName: "Brantomics AI VOF",
+  url: `${SITE_URL}/`,
+  logo: `${SITE_URL}/apple-touch-icon.png`,
+  image: DEELFOTO,
+  description:
+    "Brantomics AI maakt AI-producten voor bedrijven met veel aanvragen, gespecialiseerd in ontruiming: een prijsindicatie-systeem voor je eigen website, de Email Responder en review-opvolging.",
+  email: "info@brantomicsai.nl",
+  telephone: "+31643122575",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Maarnsegrindweg 21",
+    addressLocality: "Maarn",
+    addressCountry: "NL",
+  },
+  vatID: "NL869394964B01",
+  identifier: { "@type": "PropertyValue", propertyID: "KVK", value: "42032331" },
+  founder: [
+    { "@type": "Person", name: "Bram van Veldhuisen" },
+    { "@type": "Person", name: "Tom Vaessen" },
+  ],
+};
 
 const ROUTES = [
   {
@@ -92,24 +124,42 @@ function buildHead(route, template) {
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Brantomics AI" />
     <meta property="og:locale" content="nl_NL" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="${DEELFOTO}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${DEELFOTO_ALT}" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${fullTitle}" />
-    <meta name="twitter:description" content="${description}" />`;
+    <meta name="twitter:description" content="${description}" />
+    <meta name="twitter:image" content="${DEELFOTO}" />`;
+  const jsonLd = `
+    <script type="application/ld+json">${JSON.stringify(ORGANISATIE).replace(/</g, "\\u003c")}</script>`;
 
-  return template.replace(/<title>.*?<\/title>/s, metaTags);
+  // Een functie als vervanging, zodat een $ in de tekst gewoon een $ blijft.
+  return template.replace(/<title>.*?<\/title>/s, () => (route.path === "/" ? metaTags + jsonLd : metaTags));
 }
 
+const LEEG = '<div id="root"></div>';
 const template = readFileSync(join(DIST, "index.html"), "utf-8");
+if (!template.includes(LEEG)) throw new Error("dist/index.html heeft geen lege #root: draai eerst `vite build`.");
+
+await build({
+  root: __dirname,
+  logLevel: "warn",
+  build: { ssr: "src/entry-server.tsx", outDir: "dist-ssr", emptyOutDir: true, copyPublicDir: false },
+});
+const { render } = await import(pathToFileURL(join(DIST_SSR, "entry-server.js")).href);
 
 for (const route of ROUTES) {
-  const html = buildHead(route, template);
-  if (route.path === "/") {
-    writeFileSync(join(DIST, "index.html"), html);
-    console.log("Prerendered: / -> dist/index.html");
-    continue;
-  }
-  const dir = join(DIST, route.path.replace(/^\//, ""));
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "index.html"), html);
-  console.log(`Prerendered: ${route.path} -> dist${route.path}/index.html`);
+  const inhoud = render(route.path);
+  const tekens = inhoud.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().length;
+  // Zonder deze controle zou een lege pagina ongemerkt live gaan.
+  if (tekens < 800) throw new Error(`${route.path} heeft maar ${tekens} tekens tekst in de HTML.`);
+
+  const html = buildHead(route, template).replace(LEEG, () => `<div id="root">${inhoud}</div>`);
+  const map = join(DIST, route.path);
+  mkdirSync(map, { recursive: true });
+  writeFileSync(join(map, "index.html"), html);
+  console.log(`Prerendered: ${route.path} (${tekens} tekens tekst)`);
 }
+rmSync(DIST_SSR, { recursive: true, force: true });

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Layout, PageHero } from "../components/Layout";
 import { SEO } from "../components/SEO";
@@ -15,6 +15,9 @@ const WERKZAAMHEDEN = ["Ontruiming", "Verhuizing", "Schoonmaak", "Horeca", "Ande
 
 export function Contact() {
   const [charCount, setCharCount] = useState(0);
+  // Versturen kan pas als React draait: anders zou de browser het formulier zelf insturen en gaat de aanvraag verloren.
+  const [klaar, setKlaar] = useState(false);
+  useEffect(() => setKlaar(true), []);
   const [status, setStatus] = useState<"invullen" | "versturen" | "verstuurd" | "fout">("invullen");
 
   async function verstuur(e: FormEvent<HTMLFormElement>) {
@@ -77,6 +80,7 @@ export function Contact() {
             </div>
           ) : (
           <form
+            method="post"
             onSubmit={verstuur}
             className="lg:col-span-7 min-w-0 rounded-lg border border-lijn bg-steen p-6 md:p-10 space-y-6"
           >
@@ -171,7 +175,7 @@ export function Contact() {
             <div className="pt-1">
               <button
                 type="submit"
-                disabled={status === "versturen"}
+                disabled={!klaar || status === "versturen"}
                 className={`${knopPrimair} w-full`}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

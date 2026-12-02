@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Layout } from "../components/Layout";
 import { Punt, knopPrimair, knopSecundair, knopPrimairDonker, tekstLink } from "../components/ui";
@@ -18,7 +18,9 @@ export function DemoResponder() {
   const [stijl, setStijl] = useState<Stijl>("Vriendelijk-zakelijk");
   const [status, setStatus] = useState<"empty" | "generating" | "done">("empty");
   const [result, setResult] = useState<{ subject: string; body: string } | null>(null);
-  const [usesLeft, setUsesLeft] = useState(() => getDemoUsesLeft());
+  const [usesLeft, setUsesLeft] = useState(MAX_USES);
+  // Pas in de browser bekend, dus niet al in de HTML.
+  useLayoutEffect(() => setUsesLeft(getDemoUsesLeft()), []);
 
   function handleGenerate() {
     if (usesLeft <= 0) return;

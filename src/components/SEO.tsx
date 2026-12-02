@@ -29,7 +29,7 @@ function setCanonical(href: string) {
   el.setAttribute("href", href);
 }
 
-/** Werkt document.title + meta-tags bij per pagina (client-side, geen SSR nodig). */
+/** Werkt document.title + meta-tags bij per pagina (in de browser; de HTML krijgt ze al mee via prerender.mjs). */
 export function SEO({ title, description, path }: SEOProps) {
   useEffect(() => {
     const fullTitle = `${title} — Brantomics AI`;
@@ -42,7 +42,7 @@ export function SEO({ title, description, path }: SEOProps) {
     setMeta("og:type", "website", true);
     setMeta("og:site_name", "Brantomics AI", true);
     setMeta("og:locale", "nl_NL", true);
-    setMeta("twitter:card", "summary");
+    setMeta("twitter:card", "summary_large_image");
     setMeta("twitter:title", fullTitle);
     setMeta("twitter:description", description);
     setCanonical(url);

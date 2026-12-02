@@ -133,6 +133,12 @@
 /* Inhoud komt rustig binnen bij het scrollen. De wachtstand zet JavaScript pas aan,
    dus zonder JavaScript staat alles gewoon in beeld. */
 .js .wacht { opacity: 0; transform: translateY(1rem); filter: blur(4px); }
+/* Tussen de HTML en React: wat straks binnenkomt, staat nog niet in beeld. index.html zet
+   js-start alleen als JavaScript aan staat en haalt hem weg als React niet op tijd start. */
+@media screen {
+  .js-start :is([data-onthul]:not([data-onthul="lijn"]), [data-onthul-kinderen] > *) { opacity: 0; }
+  .js-start [data-onthul="lijn"] { transform: scaleY(0); }
+}
 @media print {
   .js .wacht { opacity: 1; transform: none; filter: none; }
 }

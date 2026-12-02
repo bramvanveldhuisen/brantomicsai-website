@@ -31,7 +31,9 @@ function volgScroll(meet: () => void) {
  */
 export function Onthullen() {
   useLayoutEffect(() => {
-    if (rustig() || !("IntersectionObserver" in window)) return;
+    // "js-start" (gezet in index.html) verbergt de inhoud tot hier; vanaf nu regelt "wacht" dat.
+    const klaarMetStart = () => document.documentElement.classList.remove("js-start");
+    if (rustig() || !("IntersectionObserver" in window)) return klaarMetStart();
 
     const doelen = new Set<HTMLElement>(document.querySelectorAll<HTMLElement>("[data-onthul]"));
     document.querySelectorAll<HTMLElement>("[data-onthul-kinderen]").forEach((ouder) => {
@@ -74,6 +76,7 @@ export function Onthullen() {
         kijker.observe(el);
       }
     });
+    klaarMetStart();
 
     return () => {
       kijker.disconnect();

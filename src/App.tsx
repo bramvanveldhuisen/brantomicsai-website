@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { Home } from "./pages/Home";
 import { Producten } from "./pages/Producten";
 import { Ontruiming } from "./pages/Ontruiming";
@@ -11,9 +11,10 @@ import { Privacybeleid } from "./pages/Privacybeleid";
 import { AlgemeneVoorwaarden } from "./pages/AlgemeneVoorwaarden";
 import { ScrollToTop } from "./components/ScrollToTop";
 
+/** De router zelf staat in main.tsx (browser) en entry-server.tsx (build). */
 function App() {
   return (
-    <BrowserRouter>
+    <>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -28,8 +29,10 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/privacybeleid" element={<Privacybeleid />} />
         <Route path="/algemene-voorwaarden" element={<AlgemeneVoorwaarden />} />
+        {/* nginx geeft bij een onbekend pad een 404 met de homepage als inhoud. */}
+        <Route path="*" element={<Home />} />
       </Routes>
-    </BrowserRouter>
+    </>
   );
 }
 
