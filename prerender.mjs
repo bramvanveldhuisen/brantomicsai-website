@@ -40,8 +40,8 @@ const ORGANISATIE = {
   vatID: "NL869394964B01",
   identifier: { "@type": "PropertyValue", propertyID: "KVK", value: "42032331" },
   founder: [
-    { "@type": "Person", name: "Bram van Veldhuisen" },
-    { "@type": "Person", name: "Tom Vaessen" },
+    { "@type": "Person", "@id": `${SITE_URL}/over-ons#bram`, name: "Bram van Veldhuisen", url: `${SITE_URL}/over-ons`, sameAs: ["https://www.linkedin.com/in/bram-van-veldhuisen-29027b402"] },
+    { "@type": "Person", "@id": `${SITE_URL}/over-ons#tom`, name: "Tom Vaessen", url: `${SITE_URL}/over-ons`, sameAs: ["https://www.linkedin.com/in/tom-vaessen-5327343b3"] },
   ],
 };
 

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Layout, PageHero } from "../components/Layout";
 import { SEO } from "../components/SEO";
-import { FotoVak, Punt, knopPrimair } from "../components/ui";
+import { FotoVak, Punt, knopPrimair, tekstLink } from "../components/ui";
 
 const TEAM = [
   {
@@ -9,6 +9,7 @@ const TEAM = [
     rol: "AI & Technologie",
     rolKleur: "text-vermiljoen",
     foto: "/portretten/bram.jpg",
+    linkedin: "https://www.linkedin.com/in/bram-van-veldhuisen-29027b402",
     breed: 800,
     hoog: 1200,
     tekst: [
@@ -21,6 +22,7 @@ const TEAM = [
     rol: "Sales & Klantrelaties",
     rolKleur: "text-vermiljoen",
     foto: "/portretten/tom.jpg",
+    linkedin: "https://www.linkedin.com/in/tom-vaessen-5327343b3",
     breed: 800,
     hoog: 1200,
     tekst: [
@@ -33,6 +35,7 @@ const TEAM = [
     rol: "Sales & Marketing",
     rolKleur: "text-vermiljoen",
     foto: "/portretten/julien.jpg",
+    linkedin: "https://www.linkedin.com/in/julien-fiscalini-9b3a27280",
     breed: 1000,
     hoog: 1000,
     tekst: [
@@ -99,6 +102,9 @@ export function OverOns() {
                   {t}
                 </p>
               ))}
+              <a href={p.linkedin} target="_blank" rel="noopener" className={`${tekstLink} inline-block py-1 text-lead`}>
+                {p.naam.split(" ")[0]} op LinkedIn
+              </a>
             </article>
           ))}
         </div>
