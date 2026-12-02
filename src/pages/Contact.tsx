@@ -283,7 +283,7 @@ export function Contact() {
               <h2 className="text-title text-zwart mb-4 break-words min-w-0 font-sans font-semibold tracking-normal leading-tight">Bedrijfsgegevens</h2>
               <div className="space-y-1 text-zwart tabular-nums">
                 <div>Brantomics AI VOF</div>
-                <div>Maarnsegrindweg 21, Maarn</div>
+                <div>Maarnse Grindweg 21, Maarn</div>
                 <div>KVK: 42032331</div>
                 <div>BTW: NL869394964B01</div>
               </div>

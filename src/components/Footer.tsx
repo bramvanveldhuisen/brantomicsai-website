@@ -66,7 +66,7 @@ export function Footer() {
             <a href="tel:+31643122575" className="block py-1 whitespace-nowrap hover:text-bot transition-colors duration-200">
               06-43122575
             </a>
-            <span className="block py-1">Maarnsegrindweg 21, Maarn</span>
+            <span className="block py-1">Maarnse Grindweg 21, Maarn</span>
           </address>
         </div>
       </div>

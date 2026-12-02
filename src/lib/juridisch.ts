@@ -19,7 +19,7 @@ export const PRIVACYBELEID: JuridischDocument = {
   "titel": "Privacybeleid Brantomics AI",
   "meta": [
     "Laatste update: 22 november 2026",
-    "Brantomics AI VOF, Maarnsegrindweg 21, Maarn",
+    "Brantomics AI VOF, Maarnse Grindweg 21, Maarn",
     "KvK 42032331, btw NL869394964B01",
     "info@brantomicsai.nl, brantomicsai.nl"
   ],
@@ -296,7 +296,7 @@ export const ALGEMENE_VOORWAARDEN: JuridischDocument = {
   "titel": "Algemene Voorwaarden Brantomics AI",
   "meta": [
     "Versie 2.0, 19 november 2026 (bijgewerkt 22 november 2026)",
-    "Brantomics AI VOF, Maarnsegrindweg 21, Maarn",
+    "Brantomics AI VOF, Maarnse Grindweg 21, Maarn",
     "KvK 42032331, btw NL869394964B01",
     "info@brantomicsai.nl, brantomicsai.nl"
   ],
@@ -307,7 +307,7 @@ export const ALGEMENE_VOORWAARDEN: JuridischDocument = {
       "blokken": [
         {
           "t": "p",
-          "tekst": "**1.1 Brantomics AI**: de vennootschap onder firma Brantomics AI, gevestigd aan de Maarnsegrindweg 21 in Maarn, ingeschreven bij de Kamer van Koophandel onder nummer 42032331."
+          "tekst": "**1.1 Brantomics AI**: de vennootschap onder firma Brantomics AI, gevestigd aan de Maarnse Grindweg 21 in Maarn, ingeschreven bij de Kamer van Koophandel onder nummer 42032331."
         },
         {
           "t": "p",

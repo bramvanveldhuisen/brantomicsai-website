@@ -33,7 +33,7 @@ const ORGANISATIE = {
   telephone: "+31643122575",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Maarnsegrindweg 21",
+    streetAddress: "Maarnse Grindweg 21",
     addressLocality: "Maarn",
     addressCountry: "NL",
   },
