@@ -28,7 +28,7 @@ const ORGANISATIE = {
   logo: `${SITE_URL}/apple-touch-icon.png`,
   image: DEELFOTO,
   description:
-    "Brantomics AI maakt AI-producten voor bedrijven met veel aanvragen, gespecialiseerd in ontruiming: een prijsindicatie-systeem voor je eigen website, de Email Responder en review-opvolging.",
+    "Voor transport- en praktijkbedrijven: een website, betere vindbaarheid, een prijsindicatie-systeem, de Email Responder en review-opvolging van Brantomics AI.",
   email: "info@brantomicsai.nl",
   telephone: "+31643122575",
   address: {
@@ -48,21 +48,33 @@ const ORGANISATIE = {
 const ROUTES = [
   {
     path: "/",
-    title: "AI-producten voor ontruimers en dienstverleners",
+    title: "AI voor transport- en praktijkbedrijven",
     description:
-      "Brantomics AI maakt AI-producten voor bedrijven met veel aanvragen, gespecialiseerd in ontruiming: een prijsindicatie-systeem voor je eigen website, de Email Responder en review-opvolging.",
+      "Voor transport- en praktijkbedrijven: een website, betere vindbaarheid, een prijsindicatie-systeem, de Email Responder en review-opvolging van Brantomics AI.",
   },
   {
     path: "/producten",
     title: "Producten",
     description:
-      "Drie AI-producten voor bedrijven met veel aanvragen en klantvragen, gespecialiseerd in ontruiming: het prijsindicatie-systeem voor je eigen website, de Email Responder en review-opvolging.",
+      "Vijf producten voor transport- en praktijkbedrijven: een website, vindbaarheid, het prijsindicatie-systeem, de Email Responder en review-opvolging.",
+  },
+  {
+    path: "/vindbaarheid",
+    title: "Beter gevonden in Google en AI",
+    description:
+      "Het internet is één grote winkelstraat. Wij werken aan jouw mooiste plekje: in Google, op de kaart en in AI zoals ChatGPT. Met elke maand eerlijke cijfers.",
+  },
+  {
+    path: "/websites",
+    title: "Website laten maken voor je bedrijf",
+    description:
+      "Een mooie website met foto’s van je eigen werk en de prijsindicatie er meteen in. Kies uit vijf stijlen in de kleur van je logo. Pas online na jouw akkoord.",
   },
   {
     path: "/ontruiming",
     title: "AI voor ontruimers",
     description:
-      "Ontruiming is onze specialiteit: een prijsindicatie-systeem op je eigen website, conceptantwoorden in je inbox en review-opvolging, persoonlijk ingericht.",
+      "Voor ontruimers: een prijsindicatie-systeem op je eigen website, conceptantwoorden in je inbox en review-opvolging, persoonlijk ingericht.",
   },
   {
     path: "/prijsindicatie",
@@ -86,7 +98,7 @@ const ROUTES = [
     path: "/over-ons",
     title: "Over ons",
     description:
-      "Brantomics AI is opgericht door Bram van Veldhuisen en Tom Vaessen. Twee ondernemers die AI-producten maken voor bedrijven met veel aanvragen, gespecialiseerd in ontruiming.",
+      "Brantomics AI is opgericht door Bram van Veldhuisen en Tom Vaessen. Twee ondernemers die AI-producten maken voor transport- en praktijkbedrijven.",
   },
   {
     path: "/contact",

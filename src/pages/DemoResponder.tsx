@@ -13,7 +13,7 @@ const veld =
 
 export function DemoResponder() {
   const [bedrijfsnaam, setBedrijfsnaam] = useState("");
-  const [sector, setSector] = useState<Sector>("Ontruiming");
+  const [sector, setSector] = useState<Sector>("Transport");
   const [emailtype, setEmailtype] = useState<EmailType>("Aanvraag of offerte");
   const [stijl, setStijl] = useState<Stijl>("Vriendelijk-zakelijk");
   const [status, setStatus] = useState<"empty" | "generating" | "done">("empty");
@@ -67,7 +67,7 @@ export function DemoResponder() {
                   type="text"
                   value={bedrijfsnaam}
                   onChange={(e) => setBedrijfsnaam(e.target.value)}
-                  placeholder="Bijv. De Vries Ontruimingen of Restaurant De Linde"
+                  placeholder="Bijv. De Vries Transport of Hoveniersbedrijf Linde"
                   className={veld}
                 />
               </div>
@@ -199,7 +199,7 @@ export function DemoResponder() {
 
       {/* CTA */}
       <section className="bg-zwart text-bot">
-        <div data-onthul className="wrap py-10 md:py-14">
+        <div data-onthul className="wrap py-8 md:py-10">
           <h2 className="text-section mb-6 max-w-[20ch]">Overtuigd? Zet het live voor jouw bedrijf.</h2>
           <div className="max-w-[58ch]">
             <p className="text-lead text-grijs-licht leading-relaxed mb-8">

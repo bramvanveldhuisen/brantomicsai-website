@@ -53,7 +53,7 @@ const VERHAAL = [
   {
     titel: "Wat we anders doen",
     tekst:
-      "We bouwen geen generieke chatbot. We maken een paar vaste producten en richten die in op hoe jouw bedrijf werkt. Ontruiming is onze specialiteit, maar we werken ook voor andere bedrijven, zoals restaurants.",
+      "We bouwen geen generieke chatbot. We maken een paar vaste producten en richten die in op hoe jouw bedrijf werkt. We werken vooral voor transport- en praktijkbedrijven: mensen die onderweg zijn of met hun handen werken en geen tijd hebben voor regelwerk.",
   },
   {
     titel: "Eerlijk over wat we zijn",
@@ -67,7 +67,7 @@ export function OverOns() {
     <Layout>
       <SEO
         title="Over ons"
-        description="Brantomics AI is opgericht door Bram van Veldhuisen en Tom Vaessen. Twee ondernemers die AI-producten maken voor bedrijven met veel aanvragen, gespecialiseerd in ontruiming."
+        description="Brantomics AI is opgericht door Bram van Veldhuisen en Tom Vaessen. Twee ondernemers die AI-producten maken voor transport- en praktijkbedrijven."
         path="/over-ons"
       />
       <PageHero
@@ -111,7 +111,7 @@ export function OverOns() {
       </section>
 
       {/* ONS VERHAAL */}
-      <section className="bg-steen py-10 md:py-14">
+      <section className="bg-steen py-8 md:py-10">
         <div className="wrap">
           <h2 data-onthul className="text-section mb-6 md:mb-8">Waarom Brantomics AI?</h2>
           <div data-onthul-kinderen className="border-b border-lijn">
@@ -126,7 +126,7 @@ export function OverOns() {
       </section>
 
       {/* MISSIE */}
-      <section data-onthul-kinderen className="wrap py-10 md:py-14 grid lg:grid-cols-12 gap-x-8 gap-y-7 items-center">
+      <section data-onthul-kinderen className="wrap py-8 md:py-10 grid lg:grid-cols-12 gap-x-8 gap-y-7 items-center">
         <div className="lg:col-span-6">
           <figure>
             <blockquote className="font-serif text-[clamp(2.25rem,1.8vw+1.25rem,3.25rem)] leading-[1.05] text-zwart text-balance">

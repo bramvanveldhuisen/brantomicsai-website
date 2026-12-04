@@ -5,7 +5,7 @@ import { Punt, SectieKop, knopPrimair, knopSecundair, tekstLink } from "../compo
 import { Veeg } from "../components/Beweging";
 
 /**
- * Uitgelichte pagina voor ontruimers, de branche waarin we gespecialiseerd zijn. Geen klantnamen of resultaten tot die er echt zijn.
+ * Uitgelichte pagina voor ontruimers, één van de branches waar we voor werken. Geen klantnamen of resultaten tot die er echt zijn.
  * Alle namen, adressen en tijden in de voorbeelden zijn verzonnen en als voorbeeld gemarkeerd.
  */
 
@@ -115,7 +115,7 @@ export function Ontruiming() {
     <Layout>
       <SEO
         title="AI voor ontruimers"
-        description="Ontruiming is onze specialiteit: een prijsindicatie-systeem op je eigen website, conceptantwoorden in je inbox en review-opvolging, persoonlijk ingericht."
+        description="Voor ontruimers: een prijsindicatie-systeem op je eigen website, conceptantwoorden in je inbox en review-opvolging, persoonlijk ingericht."
         path="/ontruiming"
       />
 
@@ -127,7 +127,7 @@ export function Ontruiming() {
               AI voor ontruimers<Punt />
             </h1>
             <p data-onthul data-vertraging="80" className="mt-8 text-lead text-grijs leading-relaxed max-w-[38ch]">
-              Ontruiming is onze specialiteit. Een prijs meteen op je website, conceptantwoorden in je inbox en reviews gevraagd, terwijl jij ontruimt.
+              Wie ontruimt, staat de hele dag niet achter een bureau. Een prijs meteen op je website, conceptantwoorden in je inbox en reviews gevraagd, terwijl jij ontruimt.
             </p>
             <div data-onthul data-vertraging="150" className="mt-10 flex flex-wrap gap-3">
               <Link to="/contact" className={knopPrimair}>
@@ -146,7 +146,7 @@ export function Ontruiming() {
       </section>
 
       {/* HERKEN JE DIT */}
-      <section className="bg-zwart text-bot py-10 md:py-14">
+      <section className="bg-zwart text-bot py-8 md:py-10">
         <div className="wrap">
           <SectieKop donker titel="Herken je dit?" regel="Je verdient je geld op de klus. Het werk eromheen loopt intussen door." />
           <ol data-onthul-kinderen className="grid md:grid-cols-2 gap-x-10 gap-y-7">
@@ -166,7 +166,7 @@ export function Ontruiming() {
       </section>
 
       {/* EEN AANVRAAG, VAN MAIL TOT REVIEW */}
-      <section className="wrap py-10 md:py-14" aria-labelledby="een-aanvraag">
+      <section className="wrap py-8 md:py-10" aria-labelledby="een-aanvraag">
         <SectieKop
           id="een-aanvraag"
           titel={<>Eén aanvraag, van eerste mail tot review<Punt /></>}
@@ -186,7 +186,7 @@ export function Ontruiming() {
       </section>
 
       {/* WAT WE BOUWEN */}
-      <section className="bg-steen py-10 md:py-14">
+      <section className="bg-steen py-8 md:py-10">
         <div className="wrap">
           <SectieKop titel="Onze producten voor ontruimers" regel="Kies wat je nodig hebt. Alles werkt los, en samen nog beter." />
           <div data-onthul-kinderen className="grid md:grid-cols-3 gap-x-10 border-b border-lijn">
@@ -209,7 +209,7 @@ export function Ontruiming() {
 
       {/* JIJ HOUDT DE REGIE */}
       <section className="bg-zwart-2 text-creme">
-        <div data-onthul className="wrap py-10 md:py-14">
+        <div data-onthul className="wrap py-8 md:py-10">
           <p className="font-serif text-display max-w-[14ch] leading-[0.95]">Jij houdt de regie<Punt /></p>
           <p className="mt-8 text-lead text-zilver-licht leading-relaxed max-w-[52ch]">
             Antwoorden staan als concept in je eigen inbox. Je kiest zelf wat automatisch mag en wat eerst langs jou gaat.
@@ -218,7 +218,7 @@ export function Ontruiming() {
       </section>
 
       {/* VRAGEN */}
-      <section className="wrap py-10 md:py-14">
+      <section className="wrap py-8 md:py-10">
         <div className="grid lg:grid-cols-12 gap-x-8 gap-y-7">
           <h2 data-onthul className="lg:col-span-5 text-section">Vragen van ontruimers</h2>
           <div data-onthul-kinderen className="lg:col-span-7 border-b border-lijn">
@@ -239,7 +239,7 @@ export function Ontruiming() {
       </section>
 
       {/* CONTACT */}
-      <section className="bg-creme py-10 md:py-14">
+      <section className="bg-creme py-8 md:py-10">
         <div data-onthul-kinderen className="wrap grid lg:grid-cols-12 gap-x-8 gap-y-7 items-center">
           <div className="lg:col-span-6">
             <h2 className="text-section mb-6">Vertel waar je tijd in zit<Punt /></h2>

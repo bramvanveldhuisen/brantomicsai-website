@@ -1,8 +1,8 @@
-export type Sector = "Ontruiming" | "Horeca" | "Verhuizing" | "Schoonmaak" | "Andere dienstverlening";
+export type Sector = "Transport" | "Verhuizing" | "Ontruiming" | "Schoonmaak" | "Hovenier" | "Horeca" | "Andere dienstverlening";
 export type EmailType = "Aanvraag of offerte" | "Vraag over de werkwijze" | "Klacht" | "Informatieverzoek" | "Annulering";
 export type Stijl = "Formeel" | "Vriendelijk-zakelijk" | "Informeel";
 
-export const SECTOREN: Sector[] = ["Ontruiming", "Horeca", "Verhuizing", "Schoonmaak", "Andere dienstverlening"];
+export const SECTOREN: Sector[] = ["Transport", "Verhuizing", "Ontruiming", "Schoonmaak", "Hovenier", "Horeca", "Andere dienstverlening"];
 export const EMAILTYPES: EmailType[] = ["Aanvraag of offerte", "Vraag over de werkwijze", "Klacht", "Informatieverzoek", "Annulering"];
 
 interface GenerateInput {
@@ -26,6 +26,20 @@ const SIGNOFF: Record<Stijl, string> = {
 
 /** Per branche: hoe een aanvraag, de werkwijze en het aanbod klinken. */
 const BRANCHE: Record<Sector, { aanvraagOnderwerp: string; aanvraag: string; werkwijze: string; aanbod: string; afspraak: string }> = {
+  Transport: {
+    aanvraagOnderwerp: "Je aanvraag voor vervoer",
+    aanvraag: "Om je een goede prijs te geven, horen we graag van waar naar waar de rit gaat, op welke dag, en hoe groot en zwaar de lading ongeveer is. Een foto helpt ook.",
+    werkwijze: "Je geeft de rit en de lading door. Daarna krijg je een prijs en een tijd waarop we laden en lossen, en op de dag zelf houden we je op de hoogte.",
+    aanbod: "We vervoeren pakketten, pallets en losse goederen, met vaste ritten of eenmalig. Wil je weten wat het voor jou kost? Geef de rit door, dan rekenen we het uit.",
+    afspraak: "de rit",
+  },
+  Hovenier: {
+    aanvraagOnderwerp: "Je aanvraag voor je tuin",
+    aanvraag: "Om je een goede prijs te geven, horen we graag hoe groot de tuin ongeveer is en wat je graag wilt. Foto’s van hoe hij er nu uitziet helpen ons op weg. Daarna komen we graag kijken.",
+    werkwijze: "We komen eerst kijken en bespreken wat je wilt. Daarna krijg je een voorstel met een prijs, en spreken we af wanneer we beginnen.",
+    aanbod: "We leggen tuinen aan en onderhouden ze: bestrating, beplanting, gazon en snoeiwerk, eenmalig of op vaste dagen.",
+    afspraak: "de afspraak",
+  },
   Ontruiming: {
     aanvraagOnderwerp: "Je aanvraag voor een ontruiming",
     aanvraag: "Om je een goede prijs te geven, komen we graag eerst vrijblijvend kijken. Wanneer komt een bezichtiging je goed uit? Je mag ook alvast een paar foto’s van de ruimtes sturen.",

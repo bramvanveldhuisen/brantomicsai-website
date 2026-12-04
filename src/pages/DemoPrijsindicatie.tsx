@@ -340,7 +340,7 @@ export function DemoPrijsindicatie() {
       </section>
 
       <section className="bg-zwart text-bot">
-        <div data-onthul className="demo-groei wrap py-10 md:py-14">
+        <div data-onthul className="demo-groei wrap py-8 md:py-10">
           <h2 className="text-section mb-6 max-w-[20ch]">Dit op je eigen site?</h2>
           <p className="mb-8 max-w-[56ch] text-lead text-grijs-licht leading-relaxed">Met één regel code staat het systeem op je eigen website, in je eigen kleuren. Je tarieven vullen we samen in.</p>
           <div className="flex flex-wrap gap-3">

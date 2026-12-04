@@ -134,7 +134,7 @@ export function Prijsindicatie() {
 
       {/* OPENING: wat het is en hoe het op je website komt */}
       <section className="bg-bot text-zwart">
-        <div className="wrap grid lg:grid-cols-12 gap-x-8 gap-y-8 items-center py-10 md:py-14">
+        <div className="wrap grid lg:grid-cols-12 gap-x-8 gap-y-8 items-center py-8 md:py-10">
           <div className="lg:col-span-7">
             <h1 data-onthul className="text-display max-w-[16ch]">
               Het prijsindicatie-systeem voor je eigen website<Punt />
@@ -173,7 +173,7 @@ export function Prijsindicatie() {
 
       {/* WAAROM: niemand wil wachten op een offerte */}
       <section className="bg-zwart text-bot">
-        <div className="wrap py-10 md:py-14">
+        <div className="wrap py-8 md:py-10">
           <div data-onthul className="max-w-[48rem]">
             <h2 className="text-section">Je klant wil niet wachten op een offerte<Punt /></h2>
             <p className="mt-4 text-lead text-grijs-licht leading-relaxed">
@@ -212,7 +212,7 @@ export function Prijsindicatie() {
       </section>
 
       {/* WAT JE KLANT ZIET EN WAT JIJ ZIET */}
-      <section className="wrap py-10 md:py-14">
+      <section className="wrap py-8 md:py-10">
         <div data-onthul-kinderen className="grid lg:grid-cols-2 gap-x-8 gap-y-10">
           <div className="flex flex-col">
             <h2 className="text-section">Wat je klant ziet</h2>
@@ -233,7 +233,7 @@ export function Prijsindicatie() {
 
       {/* AFSLUITING */}
       <section className="bg-zwart-2 text-creme">
-        <div data-onthul className="wrap py-10 md:py-14 grid lg:grid-cols-12 gap-x-8 gap-y-6 items-center">
+        <div data-onthul className="wrap py-8 md:py-10 grid lg:grid-cols-12 gap-x-8 gap-y-6 items-center">
           <div className="lg:col-span-8">
             <h2 className="text-section max-w-[24ch]">De AI schat in wat er staat. De prijs komt altijd uit jouw eigen tabel<Punt /></h2>
             <p className="mt-4 text-lead text-zilver-licht leading-relaxed max-w-[54ch]">Twijfelt de AI, dan toont het systeem geen bedrag en stelt het een bezichtiging voor.</p>

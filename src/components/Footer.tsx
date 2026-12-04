@@ -1,14 +1,16 @@
 import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
-import { Punt, knopPrimairDonker, knopSecundairDonker } from "./ui";
+import { Punt } from "./ui";
 
 const KOLOMMEN = [
   {
     kop: "Producten",
     links: [
+      { to: "/websites", label: "Website" },
+      { to: "/vindbaarheid", label: "Vindbaarheid" },
       { to: "/prijsindicatie", label: "Prijsindicatie-systeem" },
-      { to: "/producten", label: "Email Responder" },
-      { to: "/producten", label: "Review-opvolging" },
+      { to: "/producten#email-responder", label: "Email Responder" },
+      { to: "/producten#reviews", label: "Review-opvolging" },
     ],
   },
   {
@@ -16,7 +18,8 @@ const KOLOMMEN = [
     links: [
       { to: "/", label: "Home" },
       { to: "/ontruiming", label: "Voor ontruimers" },
-            { to: "/demo-prijsindicatie", label: "Demo" },
+      { to: "/demo-prijsindicatie", label: "Demo prijsindicatie" },
+      { to: "/demo-responder", label: "Demo Email Responder" },
       { to: "/over-ons", label: "Over ons" },
       { to: "/contact", label: "Contact" },
     ],
@@ -28,20 +31,12 @@ const footerLink = "inline-block py-1 whitespace-nowrap text-grijs-licht transit
 export function Footer() {
   return (
     <footer className="bg-zwart text-bot">
-      <div className="wrap pt-10 pb-7 grid sm:grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-7">
+      <div className="wrap pt-8 pb-6 grid sm:grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-7">
         <div className="sm:col-span-2 lg:col-span-6">
           <Link to="/" aria-label="brantomicsAI, naar de homepagina" className="inline-block">
             <Logo size="footer" opDonker />
           </Link>
-          <p className="mt-6 text-lead text-bot max-w-[26ch]">Werk dat steeds terugkomt? Laten we praten<Punt /></p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/contact" className={knopPrimairDonker}>
-              Plan een gesprek
-            </Link>
-            <a href="tel:+31643122575" className={knopSecundairDonker}>
-              Bel Tom
-            </a>
-          </div>
+          <p className="mt-4 text-grijs-licht max-w-[30ch]">Werk dat steeds terugkomt? Laten we praten<Punt /></p>
         </div>
         {KOLOMMEN.map((k) => (
           <nav key={k.kop} aria-label={k.kop} className="lg:col-span-2">

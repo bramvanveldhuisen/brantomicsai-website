@@ -11,7 +11,7 @@ const veld =
 /** Aanvragen gaan via Make naar de mailbox (scenario "Brantomics AI - contactformulier website naar mail"). */
 const AANVRAAG_ADRES = "https://hook.eu1.make.com/e6egeork5hyjx8tpocbnpa9cvs38qexp";
 
-const WERKZAAMHEDEN = ["Ontruiming", "Verhuizing", "Schoonmaak", "Horeca", "Andere dienstverlening"];
+const WERKZAAMHEDEN = ["Transport", "Verhuizing", "Ontruiming", "Schoonmaak", "Hovenier", "Installatie of klussen", "Horeca", "Anders"];
 
 export function Contact() {
   const [charCount, setCharCount] = useState(0);
@@ -148,6 +148,14 @@ export function Contact() {
                 <label className="inline-flex min-h-11 items-center gap-2.5 cursor-pointer">
                   <input className="size-5 accent-groen-mid" type="radio" name="interesse" value="Review-opvolging" />
                   Review-opvolging
+                </label>
+                <label className="inline-flex min-h-11 items-center gap-2.5 cursor-pointer">
+                  <input className="size-5 accent-groen-mid" type="radio" name="interesse" value="Vindbaarheid" />
+                  Vindbaarheid
+                </label>
+                <label className="inline-flex min-h-11 items-center gap-2.5 cursor-pointer">
+                  <input className="size-5 accent-groen-mid" type="radio" name="interesse" value="Website" />
+                  Website
                 </label>
                 <label className="inline-flex min-h-11 items-center gap-2.5 cursor-pointer">
                   <input className="size-5 accent-groen-mid" type="radio" name="interesse" value="Weet ik nog niet" defaultChecked />

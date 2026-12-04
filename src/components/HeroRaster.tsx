@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Bewegend raster voor de opening van de homepage: een dun lijnenraster waarover
  * racegroene en een paar vermiljoen pulsen schieten, als signalen die door een systeem lopen.
- * Alleen transform en opacity bewegen. Er is een pauzeknop, de animatie stopt als
- * de opening uit beeld is, en bij "minder beweging" staat alles stil.
+ * Alleen transform en opacity bewegen. De animatie stopt als de opening uit beeld is, en bij "minder beweging" staat alles stil.
  */
 const MAAT = 600;
 const STAP = 100;
@@ -30,7 +29,6 @@ const KNOPEN: { x: number; y: number; rood?: boolean }[] = [
 ];
 
 export function HeroRaster() {
-  const [gepauzeerd, setGepauzeerd] = useState(false);
   const [inBeeld, setInBeeld] = useState(true);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -42,10 +40,8 @@ export function HeroRaster() {
     return () => io.disconnect();
   }, []);
 
-  const stil = gepauzeerd || !inBeeld;
-
   return (
-    <div ref={ref} className={`raster relative aspect-square w-full ${stil ? "is-stil" : ""}`}>
+    <div ref={ref} className={`raster relative aspect-square w-full ${inBeeld ? "" : "is-stil"}`}>
       <svg viewBox={`-10 -10 ${MAAT + 20} ${MAAT + 20}`} className="size-full overflow-visible" aria-hidden="true">
         <defs>
           <filter id="puls-gloed" x="-50%" y="-200%" width="200%" height="500%">
@@ -133,24 +129,6 @@ export function HeroRaster() {
           ))}
         </g>
       </svg>
-
-      <button
-        type="button"
-        onClick={() => setGepauzeerd((v) => !v)}
-        aria-pressed={gepauzeerd}
-        className="raster-knop absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full border border-lijn bg-bot text-grijs transition-colors duration-200 hover:text-zwart hover:border-zilver-donker active:translate-y-px"
-      >
-        <span className="sr-only">{gepauzeerd ? "Animatie afspelen" : "Animatie pauzeren"}</span>
-        {gepauzeerd ? (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M7 4.5v15l12-7.5z" />
-          </svg>
-        ) : (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
-          </svg>
-        )}
-      </button>
     </div>
   );
 }
