@@ -53,7 +53,7 @@ const VERHAAL = [
   {
     titel: "Wat we anders doen",
     tekst:
-      "We bouwen geen generieke chatbot. We maken een paar vaste producten en richten die in op hoe jouw bedrijf werkt. We werken vooral voor transport- en praktijkbedrijven: mensen die onderweg zijn of met hun handen werken en geen tijd hebben voor regelwerk.",
+      "We bouwen geen generieke chatbot. We maken een paar vaste producten en richten die in op hoe jouw bedrijf werkt. We werken voor het MKB: ondernemers die druk zijn met hun vak en geen tijd hebben voor regelwerk.",
   },
   {
     titel: "Eerlijk over wat we zijn",
@@ -67,7 +67,7 @@ export function OverOns() {
     <Layout>
       <SEO
         title="Over ons"
-        description="Brantomics AI is opgericht door Bram van Veldhuisen en Tom Vaessen. Twee ondernemers die AI-producten maken voor transport- en praktijkbedrijven."
+        description="Brantomics AI is opgericht door Bram van Veldhuisen en Tom Vaessen. Twee ondernemers die AI-producten maken voor het MKB."
         path="/over-ons"
       />
       <PageHero

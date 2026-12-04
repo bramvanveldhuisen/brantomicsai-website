@@ -23,7 +23,7 @@ const RIJEN: { id: string; naam: string; straat: string; tekst: string; links: {
     id: "prijsindicatie",
     naam: "Prijsindicatie-systeem",
     straat: "Je prijskaartjes",
-    tekst: "Je klant wil niet wachten op een offerte. Met één regel code staat het op je eigen website. Klanten maken foto’s per kamer, de AI schat in wat er staat en jouw eigen tarieven maken er een prijsindicatie van. Gemaakt voor ontruimers; voor transport- en praktijkbedrijven met soortgelijk werk bouwen we het ook.",
+    tekst: "Je klant wil niet wachten op een offerte. Met één regel code staat het op je eigen website. Klanten maken foto’s per kamer, de AI schat in wat er staat en jouw eigen tarieven maken er een prijsindicatie van. Gemaakt voor ontruimers; voor andere bedrijven met soortgelijk werk bouwen we het ook.",
     links: [
       { to: "/demo-prijsindicatie", label: "Start de demo", knop: true },
       { to: "/prijsindicatie", label: "Zo werkt het" },
@@ -51,7 +51,7 @@ export function Producten() {
     <Layout>
       <SEO
         title="Producten"
-        description="Vijf producten voor transport- en praktijkbedrijven: een website, vindbaarheid, het prijsindicatie-systeem, de Email Responder en review-opvolging."
+        description="Vijf producten voor het MKB: een website, vindbaarheid, het prijsindicatie-systeem, de Email Responder en review-opvolging."
         path="/producten"
       />
       <PageHero
@@ -60,7 +60,7 @@ export function Producten() {
             Vijf producten<Punt />
           </>
         }
-        subtitle="Voor transport- en praktijkbedrijven. Van een mooie etalage op internet tot een antwoord in je inbox. Ze werken los, en samen nog beter."
+        subtitle="Voor het MKB. Van een mooie etalage op internet tot een antwoord in je inbox. Ze werken los, en samen nog beter."
       />
 
       <section className="wrap py-6 md:py-8">

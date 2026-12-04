@@ -28,7 +28,7 @@ const ORGANISATIE = {
   logo: `${SITE_URL}/apple-touch-icon.png`,
   image: DEELFOTO,
   description:
-    "Voor transport- en praktijkbedrijven: een website, betere vindbaarheid, een prijsindicatie-systeem, de Email Responder en review-opvolging van Brantomics AI.",
+    "Voor het MKB: een website, betere vindbaarheid, een prijsindicatie-systeem, de Email Responder en review-opvolging van Brantomics AI.",
   email: "info@brantomicsai.nl",
   telephone: "+31643122575",
   address: {
@@ -48,15 +48,15 @@ const ORGANISATIE = {
 const ROUTES = [
   {
     path: "/",
-    title: "AI voor transport- en praktijkbedrijven",
+    title: "AI voor het MKB",
     description:
-      "Voor transport- en praktijkbedrijven: een website, betere vindbaarheid, een prijsindicatie-systeem, de Email Responder en review-opvolging van Brantomics AI.",
+      "Voor het MKB: een website, betere vindbaarheid, een prijsindicatie-systeem, de Email Responder en review-opvolging van Brantomics AI.",
   },
   {
     path: "/producten",
     title: "Producten",
     description:
-      "Vijf producten voor transport- en praktijkbedrijven: een website, vindbaarheid, het prijsindicatie-systeem, de Email Responder en review-opvolging.",
+      "Vijf producten voor het MKB: een website, vindbaarheid, het prijsindicatie-systeem, de Email Responder en review-opvolging.",
   },
   {
     path: "/vindbaarheid",
@@ -98,7 +98,7 @@ const ROUTES = [
     path: "/over-ons",
     title: "Over ons",
     description:
-      "Brantomics AI is opgericht door Bram van Veldhuisen en Tom Vaessen. Twee ondernemers die AI-producten maken voor transport- en praktijkbedrijven.",
+      "Brantomics AI is opgericht door Bram van Veldhuisen en Tom Vaessen. Twee ondernemers die AI-producten maken voor het MKB.",
   },
   {
     path: "/contact",

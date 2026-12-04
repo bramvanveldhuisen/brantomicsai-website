@@ -37,8 +37,8 @@ export function Home() {
   return (
     <Layout>
       <SEO
-        title="AI voor transport- en praktijkbedrijven"
-        description="Voor transport- en praktijkbedrijven: een website, betere vindbaarheid, een prijsindicatie-systeem, de Email Responder en review-opvolging van Brantomics AI."
+        title="AI voor het MKB"
+        description="Voor het MKB: een website, betere vindbaarheid, een prijsindicatie-systeem, de Email Responder en review-opvolging van Brantomics AI."
         path="/"
       />
 
@@ -59,7 +59,7 @@ export function Home() {
           </h1>
           <div className="pointer-events-auto mt-8 max-w-[40rem]">
             <p data-onthul data-vertraging="200" className="text-lead text-grijs leading-relaxed">
-              Voor transport- en praktijkbedrijven die liever aan het werk zijn. Wij zorgen dat klanten je vinden, meteen een prijsindicatie
+              Voor MKB-bedrijven die liever aan het werk zijn. Wij zorgen dat klanten je vinden, meteen een prijsindicatie
               krijgen en snel antwoord hebben.
             </p>
             <div data-onthul data-vertraging="280" className="mt-7 flex flex-wrap gap-3">
