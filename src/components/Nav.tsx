@@ -17,7 +17,7 @@ const DEMOS = [
   { to: "/demo-responder", label: "Demo Email Responder", uitleg: "Een antwoord in jouw toon" },
 ];
 /** Inloggen voor klanten: het dashboard op app.brantomicsai.nl. */
-export const DASHBOARD_URL = "https://app.brantomicsai.nl/dashboard";
+export const DASHBOARD_URL = "https://app.brantomicsai.nl/dashboard#/login";
 
 function Slot() {
   return (
