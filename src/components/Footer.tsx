@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
 import { Punt } from "./ui";
+import { DASHBOARD_URL } from "./Nav";
 
 const KOLOMMEN = [
   {
@@ -63,6 +64,9 @@ export function Footer() {
             </a>
             <span className="block py-1">Maarnse Grindweg 21, Maarn</span>
           </address>
+          <a href={DASHBOARD_URL} className={`${footerLink} mt-3`}>
+            Inloggen voor klanten
+          </a>
         </div>
       </div>
       <div className="wrap">

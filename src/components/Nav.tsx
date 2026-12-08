@@ -16,6 +16,18 @@ const DEMOS = [
   { to: "/demo-prijsindicatie", label: "Demo prijsindicatie", uitleg: "Zoals je klant het op jouw site ziet" },
   { to: "/demo-responder", label: "Demo Email Responder", uitleg: "Een antwoord in jouw toon" },
 ];
+/** Inloggen voor klanten: het dashboard op app.brantomicsai.nl. */
+export const DASHBOARD_URL = "https://app.brantomicsai.nl/dashboard";
+
+function Slot() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <rect x="3" y="7" width="10" height="7" rx="1.5" />
+      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 const LINKS = [
   { to: "/over-ons", label: "Over ons" },
   { to: "/contact", label: "Contact" },
@@ -128,9 +140,15 @@ export function Nav() {
             </NavLink>
           ))}
         </div>
-        <Link to="/contact" className={`${knopPrimair} max-lg:hidden`}>
-          Plan een gesprek
-        </Link>
+        <div className="flex items-center gap-2 max-lg:hidden">
+          <a href={DASHBOARD_URL} className="flex items-center gap-2 px-3 py-2 whitespace-nowrap text-base text-grijs transition-colors duration-200 hover:text-zwart">
+            <Slot />
+            Inloggen
+          </a>
+          <Link to="/contact" className={knopPrimair}>
+            Plan een gesprek
+          </Link>
+        </div>
         <button
           type="button"
           aria-label={open ? "Menu sluiten" : "Menu openen"}
@@ -176,6 +194,10 @@ export function Nav() {
                 </li>
               ))}
             </ul>
+            <a href={DASHBOARD_URL} className="mt-3 flex items-center gap-2 border-t border-lijn pt-4 pb-2.5 text-lg">
+              <Slot />
+              Inloggen voor klanten
+            </a>
             <Link to="/contact" onClick={sluit} className={`${knopPrimair} mt-3 w-full`}>
               Plan een gesprek
             </Link>
