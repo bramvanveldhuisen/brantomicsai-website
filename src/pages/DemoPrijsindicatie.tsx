@@ -58,6 +58,16 @@ const GEMIDDELD: Record<string, Record<string, number>> = {
 };
 const TEL_MARGE = 0.2;
 const kommaM3 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("nl-NL");
+/** Eigen maat per voorwerp, zoals in de echte app: klein (0,6×), groot (1,5×) of precies in cm. */
+type Maat = "klein" | "groot" | [number, number, number];
+const MAAT_FACTOR = { klein: 0.6, groot: 1.5 };
+function m3PerStuk(id: string, maat?: Maat) {
+  const basis = M3[id] ?? 0;
+  if (maat === "klein" || maat === "groot") return Math.round(basis * MAAT_FACTOR[maat] * 100) / 100;
+  if (Array.isArray(maat)) return Math.min(10, Math.max(0.01, Math.round((maat[0] * maat[1] * maat[2]) / 10_000) / 100));
+  return basis;
+}
+const maatNaam = (m: Maat) => (Array.isArray(m) ? `${m.join(" × ")} cm` : m);
 
 /** Voorbeeldtarieven van een ontruimer. */
 const tarieven = { perM3: 75, minimum: 450, spoed: 15, afronden: 50 };
@@ -125,6 +135,10 @@ export function DemoPrijsindicatie() {
   const [telSpoed, setTelSpoed] = useState(false);
   const [telling, setTelling] = useState<Record<string, number>>({});
   const [openCat, setOpenCat] = useState("woonkamer");
+  const [maten, setMaten] = useState<Record<string, Maat>>({});
+  const [maatOpen, setMaatOpen] = useState("");
+  const [cm, setCm] = useState({ l: "", b: "", h: "" });
+  const [cmFout, setCmFout] = useState(false);
   const kop = useRef<HTMLHeadingElement>(null);
   const eersteKeer = useRef(true);
   const alleFotos = useRef<string[]>([]);
@@ -144,7 +158,7 @@ export function DemoPrijsindicatie() {
   const zekerheid = compleet === KAMERS.length ? "zeker" : compleet >= 2 ? "twijfel" : "onzeker";
 
   const basis = (WONINGEN.find((w) => w.id === woning)?.m3 ?? 24) * (GROOTTES.find((g) => g.id === grootte)?.factor ?? 1);
-  const geteld = Math.round(Object.entries(telling).reduce((som, [id, n]) => som + n * (M3[id] ?? 0), 0) * 10) / 10;
+  const geteld = Math.round(Object.entries(telling).reduce((som, [id, n]) => som + n * m3PerStuk(id, maten[id]), 0) * 10) / 10;
   const zelf = stijl === "tellen";
   const volume = zelf ? geteld : Math.max(4, Math.round(basis * (SITUATIES.find((s) => s.id === situatie)?.factor ?? 1)));
   const stapje = Math.max(1, tarieven.afronden);
@@ -177,6 +191,27 @@ export function DemoPrijsindicatie() {
     else delete nieuw[id];
     return nieuw;
   });
+  function openMaat(id: string) {
+    if (maatOpen === id) return setMaatOpen("");
+    const m = maten[id];
+    setCm(Array.isArray(m) ? { l: String(m[0]), b: String(m[1]), h: String(m[2]) } : { l: "", b: "", h: "" });
+    setCmFout(false);
+    setMaatOpen(id);
+  }
+  function zetMaat(id: string, m: Maat | "normaal") {
+    setMaten((x) => {
+      const nieuw = { ...x };
+      if (m === "normaal") delete nieuw[id];
+      else nieuw[id] = m;
+      return nieuw;
+    });
+    setMaatOpen("");
+  }
+  function gebruikCm(id: string) {
+    const w = [cm.l, cm.b, cm.h].map((x) => Math.round(Number(x)));
+    if (!w.every((x) => x >= 5 && x <= 500)) return setCmFout(true);
+    zetMaat(id, w as [number, number, number]);
+  }
   const oppervlakte = Math.round(basis * 3.3);
   const voornaam = gegevens.naam.trim().split(" ")[0] || "Anna";
 
@@ -321,9 +356,12 @@ export function DemoPrijsindicatie() {
                         ))}
                       </div>
                     </div>
+                    <p className="mt-3 text-sm text-slate">
+                      <span className="font-semibold text-zwart">Tip:</span> is iets groter of kleiner dan normaal? Tik bij dat voorwerp op ‘andere maat’. Hoe preciezer, hoe beter de prijs.
+                    </p>
                     <div className="mt-3 grid gap-3">
                       {CATEGORIEEN.map((c) => {
-                        const m3 = c.items.reduce((n, [id, , per]) => n + (telling[id] ?? 0) * per, 0);
+                        const m3 = c.items.reduce((n, [id]) => n + (telling[id] ?? 0) * m3PerStuk(id, maten[id]), 0);
                         const open = openCat === c.id;
                         return (
                           <div key={c.id} className={`rounded-xl border bg-white transition-colors duration-200 ${open ? "border-zwart" : "border-mist"}`}>
@@ -336,17 +374,53 @@ export function DemoPrijsindicatie() {
                               <ul className="divide-y divide-mist border-t border-mist px-4 md:px-5">
                                 {c.items.map(([id, naam, per]) => {
                                   const n = telling[id] ?? 0;
+                                  const maat = maten[id];
                                   return (
-                                    <li key={id} className="flex items-center justify-between gap-4 py-3">
+                                    <li key={id} className="py-3">
+                                     <div className="flex items-center justify-between gap-4">
                                       <span className="text-zwart">
                                         {naam}
-                                        <span className="block text-sm text-slate">{kommaM3(per)} m³ per stuk</span>
+                                        <span className="block text-sm text-slate">
+                                          {kommaM3(m3PerStuk(id, maat))} m³ per stuk{maat ? ` (${maatNaam(maat)})` : ""} ·{" "}
+                                          <button type="button" aria-expanded={maatOpen === id} onClick={() => openMaat(id)} className="text-groen-mid underline underline-offset-2 hover:text-zwart">
+                                            {maat ? "maat aanpassen" : "andere maat?"}
+                                          </button>
+                                        </span>
                                       </span>
                                       <span className="flex items-center gap-3">
                                         <button type="button" aria-label={`Eén minder: ${naam}`} disabled={!n} onClick={() => tel(id, -1)} className="grid size-9 place-items-center rounded-full border border-rand/50 bg-white text-lg leading-none text-zwart transition-colors hover:border-zwart disabled:opacity-35 disabled:hover:border-rand/50">−</button>
                                         <span aria-live="polite" className={`w-6 text-center font-semibold tabular-nums ${n ? "text-zwart" : "text-slate"}`}>{n}</span>
                                         <button type="button" aria-label={`Eén meer: ${naam}`} onClick={() => tel(id, 1)} className="grid size-9 place-items-center rounded-full border border-rand/50 bg-white text-lg leading-none text-zwart transition-colors hover:border-zwart">+</button>
                                       </span>
+                                     </div>
+                                      {maatOpen === id && (
+                                        <div role="group" aria-label={`Maat van ${naam}`} className="mt-3 rounded-lg bg-mist/40 p-3">
+                                          <div className="flex flex-wrap gap-2">
+                                            {([["klein", "Klein", per * MAAT_FACTOR.klein], ["normaal", "Normaal", per], ["groot", "Groot", per * MAAT_FACTOR.groot]] as const).map(([w, label, m3]) => (
+                                              <button
+                                                key={w}
+                                                type="button"
+                                                aria-pressed={(typeof maat === "string" ? maat : maat ? "" : "normaal") === w}
+                                                onClick={() => zetMaat(id, w)}
+                                                className="min-h-10 rounded-full border border-rand/40 bg-white px-3.5 text-sm font-semibold text-zwart transition-colors hover:border-zwart aria-pressed:border-zwart aria-pressed:bg-zwart aria-pressed:text-bot"
+                                              >
+                                                {label} <span className="font-normal opacity-70">{kommaM3(m3)} m³</span>
+                                              </button>
+                                            ))}
+                                          </div>
+                                          <p className="mt-3 text-sm text-slate">Of vul de maat precies in, in cm:</p>
+                                          <form className="mt-1.5 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); gebruikCm(id); }}>
+                                            {([["l", "Lengte"], ["b", "Breedte"], ["h", "Hoogte"]] as const).map(([k, label]) => (
+                                              <label key={k} className="grid gap-0.5 text-xs text-slate">
+                                                {label}
+                                                <input type="number" inputMode="numeric" min={5} max={500} value={cm[k]} onChange={(e) => { setCm((x) => ({ ...x, [k]: e.target.value })); setCmFout(false); }} className="h-10 w-20 rounded-lg border border-rand/40 bg-white px-2 text-base text-zwart" />
+                                              </label>
+                                            ))}
+                                            <button type="submit" className="h-10 rounded-lg border border-zwart bg-white px-3.5 text-sm font-semibold text-zwart hover:bg-zwart hover:text-bot">Gebruik</button>
+                                          </form>
+                                          {cmFout && <p role="alert" className="mt-2 text-sm font-semibold text-zwart">Vul lengte, breedte en hoogte in, elk tussen 5 en 500 cm.</p>}
+                                        </div>
+                                      )}
                                     </li>
                                   );
                                 })}
@@ -388,7 +462,7 @@ export function DemoPrijsindicatie() {
                     {geteld > 0 && (
                       <ul className="mt-5 border-t border-lijn-donker pt-4 text-sm">
                         {CATEGORIEEN.map((c) => {
-                          const m3 = c.items.reduce((n, [id, , per]) => n + (telling[id] ?? 0) * per, 0);
+                          const m3 = c.items.reduce((n, [id]) => n + (telling[id] ?? 0) * m3PerStuk(id, maten[id]), 0);
                           return m3 > 0 ? (
                             <li key={c.id} className="flex justify-between gap-3 py-1.5">
                               <span className="text-zilver-licht">{c.naam}</span>
