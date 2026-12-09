@@ -50,7 +50,7 @@ export function Producten() {
   return (
     <Layout>
       <SEO
-        title="Producten"
+        title="Vijf AI-producten voor het MKB"
         description="Vijf producten voor het MKB: een website, vindbaarheid, het prijsindicatie-systeem, de Email Responder en review-opvolging."
         path="/producten"
       />

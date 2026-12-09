@@ -28,7 +28,7 @@ export function Vindbaarheid() {
     <Layout>
       <SEO
         title="Beter gevonden in Google en AI"
-        description="Het internet is één grote winkelstraat. Wij werken aan jouw mooiste plekje: in Google, op de kaart en in AI zoals ChatGPT. Met elke maand eerlijke cijfers."
+        description="Beter gevonden in Google, op de kaart en in AI-zoekmachines zoals ChatGPT. Elke maand meten we eerlijk wat het oplevert. Geen beloofde plek."
         path="/vindbaarheid"
       />
       <PageHero

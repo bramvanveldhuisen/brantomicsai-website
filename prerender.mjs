@@ -54,7 +54,7 @@ const ROUTES = [
   },
   {
     path: "/producten",
-    title: "Producten",
+    title: "Vijf AI-producten voor het MKB",
     description:
       "Vijf producten voor het MKB: een website, vindbaarheid, het prijsindicatie-systeem, de Email Responder en review-opvolging.",
   },
@@ -62,19 +62,19 @@ const ROUTES = [
     path: "/vindbaarheid",
     title: "Beter gevonden in Google en AI",
     description:
-      "Het internet is één grote winkelstraat. Wij werken aan jouw mooiste plekje: in Google, op de kaart en in AI zoals ChatGPT. Met elke maand eerlijke cijfers.",
+      "Beter gevonden in Google, op de kaart en in AI-zoekmachines zoals ChatGPT. Elke maand meten we eerlijk wat het oplevert. Geen beloofde plek.",
   },
   {
     path: "/websites",
     title: "Website laten maken voor je bedrijf",
     description:
-      "Een mooie website met foto’s van je eigen werk en de prijsindicatie er meteen in. Kies uit vijf stijlen in de kleur van je logo. Pas online na jouw akkoord.",
+      "Een website met foto’s van je eigen werk en de prijsindicatie erin. Kies uit vijf stijlen in de kleur van je logo. Pas online na jouw akkoord.",
   },
   {
     path: "/ontruiming",
-    title: "AI voor ontruimers",
+    title: "Software voor ontruimingsbedrijven",
     description:
-      "Voor ontruimers: een prijsindicatie-systeem op je eigen website, conceptantwoorden in je inbox en review-opvolging, persoonlijk ingericht.",
+      "Software voor ontruimingsbedrijven: prijsindicatie op je eigen website, conceptantwoorden in je inbox en review-opvolging, persoonlijk ingericht.",
   },
   {
     path: "/prijsindicatie",

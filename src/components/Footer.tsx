@@ -7,6 +7,7 @@ const KOLOMMEN = [
   {
     kop: "Producten",
     links: [
+      { to: "/producten", label: "Alle producten" },
       { to: "/websites", label: "Website" },
       { to: "/vindbaarheid", label: "Vindbaarheid" },
       { to: "/prijsindicatie", label: "Prijsindicatie-systeem" },
@@ -79,6 +80,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a
               href="/team/"
+              rel="nofollow"
               className="inline-flex items-center rounded-full border border-lijn-donker px-3 py-1 whitespace-nowrap text-grijs-licht transition-colors duration-200 hover:text-bot hover:border-grijs-licht"
             >
               Team

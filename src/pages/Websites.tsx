@@ -36,7 +36,7 @@ export function Websites() {
     <Layout>
       <SEO
         title="Website laten maken voor je bedrijf"
-        description="Een mooie website met foto’s van je eigen werk en de prijsindicatie er meteen in. Kies uit vijf stijlen in de kleur van je logo. Pas online na jouw akkoord."
+        description="Een website met foto’s van je eigen werk en de prijsindicatie erin. Kies uit vijf stijlen in de kleur van je logo. Pas online na jouw akkoord."
         path="/websites"
       />
       <PageHero

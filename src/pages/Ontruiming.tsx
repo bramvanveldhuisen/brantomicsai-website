@@ -114,8 +114,8 @@ export function Ontruiming() {
   return (
     <Layout>
       <SEO
-        title="AI voor ontruimers"
-        description="Voor ontruimers: een prijsindicatie-systeem op je eigen website, conceptantwoorden in je inbox en review-opvolging, persoonlijk ingericht."
+        title="Software voor ontruimingsbedrijven"
+        description="Software voor ontruimingsbedrijven: prijsindicatie op je eigen website, conceptantwoorden in je inbox en review-opvolging, persoonlijk ingericht."
         path="/ontruiming"
       />
 
