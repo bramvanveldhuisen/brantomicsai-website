@@ -33,6 +33,32 @@ const GROOTTES = [
   { id: "weet", naam: "Weet ik niet", uitleg: "een schatting is goed", factor: 1.1 },
 ];
 const KAMERS = ["Woonkamer", "Slaapkamer", "Keuken", "Zolder of berging"];
+/**
+ * Tweede manier: zelf tellen. Zelfde voorwerpen en m³ per stuk als in de echte app
+ * (brantomics-app/bron/lib/inventaris.mjs). De bovenkant ligt 20% hoger voor wat mensen vergeten.
+ */
+type Voorwerp = [id: string, naam: string, m3: number];
+const CATEGORIEEN: { id: string; naam: string; items: Voorwerp[] }[] = [
+  { id: "woonkamer", naam: "Woonkamer", items: [["bank3", "Bank, 3-zits of hoekbank", 2], ["bank2", "Bank, 2-zits", 1.5], ["fauteuil", "Fauteuil", 0.8], ["salontafel", "Salontafel", 0.4], ["tvmeubel", "Tv-meubel", 0.6], ["tv", "Televisie", 0.2], ["kast_hoog", "Boekenkast of vitrinekast", 1.2], ["dressoir", "Dressoir", 1], ["eettafel", "Eettafel", 0.8], ["stoel", "Stoel", 0.2], ["kleed", "Vloerkleed", 0.1], ["lamp", "Staande lamp", 0.1], ["plant", "Grote plant", 0.1]] },
+  { id: "keuken", naam: "Keuken", items: [["koelkast", "Koelkast of vriezer", 0.8], ["witgoed", "Wasmachine, droger of fornuis", 0.6], ["keukentafel", "Keukentafel", 0.6], ["keukenstoel", "Keukenstoel", 0.2], ["apparaat", "Magnetron of klein apparaat", 0.1], ["doos_keuken", "Doos met servies of pannen", 0.1]] },
+  { id: "slaapkamers", naam: "Slaapkamers", items: [["bed2", "Tweepersoonsbed", 2.5], ["bed1", "Eenpersoonsbed", 1.2], ["kinderbed", "Kinderbed of babybed", 0.8], ["matras", "Losse matras", 0.5], ["kast3", "Kledingkast, 3 deuren of meer", 2.2], ["kast2", "Kledingkast, 2 deuren", 1.5], ["ladekast", "Ladekast", 0.6], ["nachtkastje", "Nachtkastje", 0.2], ["bureau", "Bureau", 0.8], ["bureaustoel", "Bureaustoel", 0.3]] },
+  { id: "opslag", naam: "Zolder, kelder en berging", items: [["rek", "Stellingkast of rek", 0.8], ["kast_oud", "Oude kast", 1.2], ["koffer", "Koffer of kist", 0.3], ["kerst", "Kerstboom en versiering", 0.3], ["speelgoed", "Kinderwagen of groot speelgoed", 0.4]] },
+  { id: "buiten", naam: "Schuur, garage en tuin", items: [["fiets", "Fiets", 0.6], ["tuinset", "Tuintafel met stoelen", 1], ["ligstoel", "Ligstoel of parasol", 0.3], ["bbq", "Barbecue", 0.4], ["maaier", "Grasmaaier", 0.4], ["gereedschap", "Werkbank of gereedschapskast", 0.6]] },
+  { id: "overig", naam: "Dozen en losse spullen", items: [["doos", "Verhuisdoos of volle vuilniszak", 0.1], ["schilderij", "Schilderij of grote spiegel", 0.1], ["piano", "Piano of orgel", 1.5], ["los", "Hoop losse spullen, ongeveer een kuub", 1]] },
+];
+const M3 = Object.fromEntries(CATEGORIEEN.flatMap((c) => c.items.map(([id, , m3]) => [id, m3])));
+/** Een gemiddelde inboedel als startpunt, per woning uit de demo. */
+const GEMIDDELD: Record<string, Record<string, number>> = {
+  app: { bank3: 1, fauteuil: 1, salontafel: 1, tvmeubel: 1, tv: 1, kast_hoog: 1, eettafel: 1, stoel: 4, kleed: 1, lamp: 1, koelkast: 1, witgoed: 1, apparaat: 2, doos_keuken: 4, bed2: 1, bed1: 1, kast3: 1, kast2: 1, ladekast: 1, nachtkastje: 2, bureau: 1, bureaustoel: 1, koffer: 2, fiets: 1, doos: 15, schilderij: 4 },
+  rij: { bank3: 1, fauteuil: 2, salontafel: 1, tvmeubel: 1, tv: 1, kast_hoog: 2, dressoir: 1, eettafel: 1, stoel: 6, kleed: 2, lamp: 2, plant: 2, koelkast: 2, witgoed: 2, keukentafel: 1, keukenstoel: 2, apparaat: 3, doos_keuken: 6, bed2: 1, bed1: 2, kast3: 1, kast2: 2, ladekast: 2, nachtkastje: 3, bureau: 1, bureaustoel: 1, rek: 2, kast_oud: 1, koffer: 3, kerst: 1, fiets: 2, tuinset: 1, ligstoel: 2, bbq: 1, maaier: 1, gereedschap: 1, doos: 30, schilderij: 6, los: 1 },
+  gezin: { bank3: 1, bank2: 1, fauteuil: 2, salontafel: 1, tvmeubel: 1, tv: 2, kast_hoog: 2, dressoir: 1, eettafel: 1, stoel: 6, kleed: 2, lamp: 2, plant: 3, koelkast: 2, witgoed: 3, keukentafel: 1, keukenstoel: 2, apparaat: 3, doos_keuken: 8, bed2: 2, bed1: 2, kast3: 2, kast2: 2, ladekast: 2, nachtkastje: 4, bureau: 1, bureaustoel: 1, rek: 3, kast_oud: 1, koffer: 3, kerst: 1, speelgoed: 1, fiets: 3, tuinset: 1, ligstoel: 2, bbq: 1, maaier: 1, gereedschap: 1, doos: 40, schilderij: 8, los: 2 },
+  vrij: { bank3: 1, bank2: 1, fauteuil: 3, salontafel: 1, tvmeubel: 1, tv: 2, kast_hoog: 3, dressoir: 1, eettafel: 1, stoel: 8, kleed: 3, lamp: 3, plant: 4, koelkast: 2, witgoed: 3, keukentafel: 1, keukenstoel: 4, apparaat: 4, doos_keuken: 10, bed2: 2, bed1: 2, kast3: 2, kast2: 3, ladekast: 3, nachtkastje: 4, bureau: 2, bureaustoel: 2, rek: 4, kast_oud: 2, koffer: 4, kerst: 1, speelgoed: 1, fiets: 3, tuinset: 2, ligstoel: 3, bbq: 1, maaier: 1, gereedschap: 2, doos: 50, schilderij: 10, los: 3 },
+  senior: { fauteuil: 1, salontafel: 1, tvmeubel: 1, tv: 1, kast_hoog: 1, stoel: 2, lamp: 1, apparaat: 1, bed1: 1, kast2: 1, nachtkastje: 1, doos: 8, schilderij: 3 },
+  opslag: { rek: 2, kast_oud: 1, koffer: 3, kerst: 1, fiets: 2, gereedschap: 1, doos: 20, los: 1 },
+};
+const TEL_MARGE = 0.2;
+const kommaM3 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("nl-NL");
+
 /** Voorbeeldtarieven van een ontruimer. */
 const tarieven = { perM3: 75, minimum: 450, spoed: 15, afronden: 50 };
 const LEEG: Gegevens = { naam: "", email: "", telefoon: "", postcode: "", huisnummer: "" };
@@ -94,6 +120,11 @@ export function DemoPrijsindicatie() {
   const [gegevens, setGegevens] = useState<Gegevens>(LEEG);
   const [fout, setFout] = useState("");
   const [gepland, setGepland] = useState(false);
+  const [stijl, setStijl] = useState<"fotos" | "tellen">("fotos");
+  const [telType, setTelType] = useState("");
+  const [telSpoed, setTelSpoed] = useState(false);
+  const [telling, setTelling] = useState<Record<string, number>>({});
+  const [openCat, setOpenCat] = useState("woonkamer");
   const kop = useRef<HTMLHeadingElement>(null);
   const eersteKeer = useRef(true);
   const alleFotos = useRef<string[]>([]);
@@ -104,7 +135,7 @@ export function DemoPrijsindicatie() {
       return;
     }
     kop.current?.focus({ preventScroll: true });
-  }, [stap, woningScherm]);
+  }, [stap, woningScherm, stijl]);
 
   useEffect(() => () => alleFotos.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
@@ -113,12 +144,39 @@ export function DemoPrijsindicatie() {
   const zekerheid = compleet === KAMERS.length ? "zeker" : compleet >= 2 ? "twijfel" : "onzeker";
 
   const basis = (WONINGEN.find((w) => w.id === woning)?.m3 ?? 24) * (GROOTTES.find((g) => g.id === grootte)?.factor ?? 1);
-  const volume = Math.max(4, Math.round(basis * (SITUATIES.find((s) => s.id === situatie)?.factor ?? 1)));
-  const marge = zekerheid === "zeker" ? 0.1 : 0.22;
+  const geteld = Math.round(Object.entries(telling).reduce((som, [id, n]) => som + n * (M3[id] ?? 0), 0) * 10) / 10;
+  const zelf = stijl === "tellen";
+  const volume = zelf ? geteld : Math.max(4, Math.round(basis * (SITUATIES.find((s) => s.id === situatie)?.factor ?? 1)));
   const stapje = Math.max(1, tarieven.afronden);
-  const prijs = Math.max(tarieven.minimum, volume * tarieven.perM3 * (situatie === "spoed" ? 1 + tarieven.spoed / 100 : 1));
-  const van = Math.floor((prijs * (1 - marge)) / stapje) * stapje;
-  const tot = Math.ceil((prijs * (1 + marge)) / stapje) * stapje;
+  const spoed = (zelf ? telSpoed : situatie === "spoed") ? 1 + tarieven.spoed / 100 : 1;
+  const prijs = Math.max(tarieven.minimum, volume * tarieven.perM3 * spoed);
+  // Met foto's: marge naar beide kanten, afhankelijk van hoe goed alles in beeld is.
+  // Zelf tellen: de onderkant is de telling, de bovenkant 20% erbij voor wat vergeten wordt, plus 10% marge.
+  const marge = zekerheid === "zeker" ? 0.1 : 0.22;
+  const van = zelf ? Math.max(tarieven.minimum, Math.round(prijs / stapje) * stapje) : Math.floor((prijs * (1 - marge)) / stapje) * stapje;
+  const tot = zelf
+    ? Math.max(van + stapje, Math.ceil((Math.max(tarieven.minimum, geteld * (1 + TEL_MARGE) * tarieven.perM3 * spoed) * 1.1) / stapje) * stapje)
+    : Math.ceil((prijs * (1 + marge)) / stapje) * stapje;
+  const TEL_TYPES = [...WONINGEN.map(({ id, naam }) => ({ id, naam })), { id: "opslag", naam: "Zolder of berging" }, { id: "leeg", naam: "Leeg beginnen" }];
+  function kiesType(id: string) {
+    setTelType(id);
+    setTelling(id === "leeg" ? {} : { ...(GEMIDDELD[id] ?? {}) });
+    setFout("");
+  }
+  function wisselStijl(nieuw: "fotos" | "tellen") {
+    if (nieuw === stijl) return;
+    setStijl(nieuw);
+    setFout("");
+    setStap(nieuw === "tellen" ? 3 : 1);
+    setWoningScherm("soort");
+  }
+  const tel = (id: string, d: number) => setTelling((t) => {
+    const n = Math.max(0, Math.min(99, (t[id] ?? 0) + d));
+    const nieuw = { ...t };
+    if (n) nieuw[id] = n;
+    else delete nieuw[id];
+    return nieuw;
+  });
   const oppervlakte = Math.round(basis * 3.3);
   const voornaam = gegevens.naam.trim().split(" ")[0] || "Anna";
 
@@ -157,6 +215,11 @@ export function DemoPrijsindicatie() {
     setMelding({});
     setGegevens(LEEG);
     setGepland(false);
+    setTelling({});
+    setTelType("");
+    setTelSpoed(false);
+    setOpenCat("woonkamer");
+    if (stijl === "tellen") setStap(3);
   }
 
   const terug = (actie: () => void) => (
@@ -184,7 +247,24 @@ export function DemoPrijsindicatie() {
               <p className="font-semibold text-zwart">Voorbeeld Ontruimingen</p>
               <p className="text-sm text-slate">Staat op de website van de ontruimer</p>
             </div>
-            <div className="mb-6">
+            <div role="group" aria-label="Hoe wilt u uw prijs berekenen?" className="mb-6 grid gap-2 rounded-2xl bg-mist/45 p-1.5 sm:grid-cols-2">
+              {([
+                ["fotos", "Met foto’s", "Stap voor stap, wij schatten de hoeveelheid"],
+                ["tellen", "Zelf tellen", "Tel uw spullen en zie direct een prijs"],
+              ] as const).map(([id, titel, uitleg]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={stijl === id}
+                  onClick={() => wisselStijl(id)}
+                  className="rounded-xl px-4 py-3 text-left text-zwart transition-colors duration-200 hover:bg-white/70 aria-pressed:bg-zwart aria-pressed:text-bot aria-pressed:hover:bg-zwart"
+                >
+                  <span className="block font-semibold">{titel}</span>
+                  <span className="block text-sm opacity-75">{uitleg}</span>
+                </button>
+              ))}
+            </div>
+            <div className={`mb-6 ${zelf ? "hidden" : ""}`}>
               <p className="mb-2 text-sm text-slate tabular-nums">Stap {stap} van 5</p>
               <div className="h-1.5 overflow-hidden rounded-full bg-mist" aria-hidden="true">
                 <div className="h-full origin-left rounded-full bg-zwart transition-transform duration-500 ease-out motion-reduce:transition-none" style={{ transform: `scaleX(${stap / 5})` }} />
@@ -214,7 +294,121 @@ export function DemoPrijsindicatie() {
               </>
             )}
 
-            {stap === 3 && (
+            {stap === 3 && zelf && (
+              <>
+                <h3 ref={kop} tabIndex={-1} className="font-serif text-[clamp(2rem,1.2vw+1.5rem,2.75rem)] font-normal leading-none outline-none">
+                  Bereken uw volume en prijs
+                </h3>
+                <p className="mt-3 mb-6 max-w-[52ch] text-grijs leading-relaxed">
+                  Tel wat er in de woning staat. U ziet meteen hoeveel m³ het is en in welke prijsklasse uw ontruiming valt.
+                </p>
+                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                  <div>
+                    <div className="rounded-xl border border-mist bg-mist/35 p-4 md:p-5">
+                      <p className="font-serif text-2xl leading-none text-zwart">Begin met een woningtype</p>
+                      <p className="mt-2 text-sm text-slate">We zetten er een gemiddelde inboedel in. Daarna past u de aantallen aan tot het klopt.</p>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {TEL_TYPES.map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            aria-pressed={telType === t.id}
+                            onClick={() => kiesType(t.id)}
+                            className="min-h-11 rounded-full border border-rand/40 bg-white px-4 text-[0.95rem] font-semibold text-zwart transition-colors duration-200 hover:border-zwart aria-pressed:border-zwart aria-pressed:bg-zwart aria-pressed:text-bot"
+                          >
+                            {t.naam}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="mt-3 grid gap-3">
+                      {CATEGORIEEN.map((c) => {
+                        const m3 = c.items.reduce((n, [id, , per]) => n + (telling[id] ?? 0) * per, 0);
+                        const open = openCat === c.id;
+                        return (
+                          <div key={c.id} className={`rounded-xl border bg-white transition-colors duration-200 ${open ? "border-zwart" : "border-mist"}`}>
+                            <button type="button" aria-expanded={open} onClick={() => setOpenCat(open ? "" : c.id)} className="flex w-full items-center gap-3 px-4 py-4 text-left md:px-5">
+                              <span className="font-semibold text-zwart">{c.naam}</span>
+                              {m3 > 0 && <span className="rounded-full bg-mist px-2.5 py-0.5 text-sm font-semibold text-groen-mid">{kommaM3(m3)} m³</span>}
+                              <span aria-hidden="true" className={`ml-auto inline-block size-2.5 border-b-2 border-r-2 border-zwart transition-transform duration-200 ${open ? "translate-y-0.5 -rotate-135" : "-translate-y-0.5 rotate-45"}`} />
+                            </button>
+                            {open && (
+                              <ul className="divide-y divide-mist border-t border-mist px-4 md:px-5">
+                                {c.items.map(([id, naam, per]) => {
+                                  const n = telling[id] ?? 0;
+                                  return (
+                                    <li key={id} className="flex items-center justify-between gap-4 py-3">
+                                      <span className="text-zwart">
+                                        {naam}
+                                        <span className="block text-sm text-slate">{kommaM3(per)} m³ per stuk</span>
+                                      </span>
+                                      <span className="flex items-center gap-3">
+                                        <button type="button" aria-label={`Eén minder: ${naam}`} disabled={!n} onClick={() => tel(id, -1)} className="grid size-9 place-items-center rounded-full border border-rand/50 bg-white text-lg leading-none text-zwart transition-colors hover:border-zwart disabled:opacity-35 disabled:hover:border-rand/50">−</button>
+                                        <span aria-live="polite" className={`w-6 text-center font-semibold tabular-nums ${n ? "text-zwart" : "text-slate"}`}>{n}</span>
+                                        <button type="button" aria-label={`Eén meer: ${naam}`} onClick={() => tel(id, 1)} className="grid size-9 place-items-center rounded-full border border-rand/50 bg-white text-lg leading-none text-zwart transition-colors hover:border-zwart">+</button>
+                                      </span>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {/* Telefoon: volume en prijs lopen onderin mee, zodat de klant ziet wat elke tik doet. */}
+                    <div aria-hidden="true" className="sticky bottom-3 z-10 mt-4 flex items-center justify-between gap-3 rounded-xl bg-zwart px-4 py-3 text-bot shadow-lg lg:hidden">
+                      <span className="font-serif text-[1.75rem] leading-none whitespace-nowrap">{kommaM3(geteld)} m³</span>
+                      <span className="text-right text-sm font-semibold">{geteld ? `${euro(van)} tot ${euro(tot)}` : "Nog niets ingevuld"}</span>
+                    </div>
+                    <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-xl border border-mist bg-white px-4 py-4 md:px-5">
+                      <input type="checkbox" checked={telSpoed} onChange={(e) => setTelSpoed(e.target.checked)} className="size-5 accent-zwart" />
+                      <span className="text-zwart">
+                        <span className="font-semibold">Spoed, binnen 3 werkdagen</span>
+                        <span className="block text-sm text-slate">{tarieven.spoed}% toeslag</span>
+                      </span>
+                    </label>
+                  </div>
+
+                  <aside role="status" className="rounded-2xl bg-zwart p-6 text-bot shadow-lg lg:sticky lg:top-28">
+                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-zilver">Uw volume</p>
+                    <p className="mt-3 font-serif text-[2.75rem] leading-none tabular-nums">{kommaM3(geteld)} <span className="text-2xl">m³</span></p>
+                    <div className="my-5 h-px bg-lijn-donker" />
+                    {geteld ? (
+                      <>
+                        <p className="font-serif text-[2rem] leading-tight tabular-nums">{euro(van)} tot {euro(tot)}</p>
+                        <p className="mt-3 text-sm text-zilver-licht leading-relaxed">Indicatie inclusief btw, afvoer en stortkosten. De vaste prijs spreken we af na een gratis bezichtiging.</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="font-serif text-[2rem] leading-tight">Nog niets ingevuld</p>
+                        <p className="mt-3 text-sm text-zilver-licht leading-relaxed">Kies hiernaast een woningtype of tel zelf wat er staat.</p>
+                      </>
+                    )}
+                    {geteld > 0 && (
+                      <ul className="mt-5 border-t border-lijn-donker pt-4 text-sm">
+                        {CATEGORIEEN.map((c) => {
+                          const m3 = c.items.reduce((n, [id, , per]) => n + (telling[id] ?? 0) * per, 0);
+                          return m3 > 0 ? (
+                            <li key={c.id} className="flex justify-between gap-3 py-1.5">
+                              <span className="text-zilver-licht">{c.naam}</span>
+                              <span className="font-semibold">{kommaM3(m3)} m³</span>
+                            </li>
+                          ) : null;
+                        })}
+                      </ul>
+                    )}
+                    <button type="button" onClick={() => { if (!geteld) return setFout("Tel minstens één voorwerp, of kies een woningtype."); setFout(""); setStap(4); }} className={`${knopPrimairDonker} mt-6 w-full`}>
+                      Vraag de vaste prijs aan
+                    </button>
+                    {fout && <p role="alert" className="mt-3 text-sm font-semibold text-bot">{fout}</p>}
+                    <p className="mt-4 text-xs text-zilver leading-relaxed">Indicatie op basis van de tarieven van Voorbeeld Ontruimingen (voorbeeld).</p>
+                  </aside>
+                </div>
+              </>
+            )}
+
+            {stap === 3 && stijl === "fotos" && (
               <>
                 {vraag("Foto’s per kamer")}
                 <p className="mb-6 text-grijs leading-relaxed">
@@ -282,7 +476,7 @@ export function DemoPrijsindicatie() {
                   ))}
                 </div>
                 <p className="mt-6 text-sm text-slate leading-relaxed">
-                  Uw foto’s worden met AI geanalyseerd en daarna door het ontruimingsbedrijf gecontroleerd.
+                  {zelf ? "Uw telling gaat naar het ontruimingsbedrijf, dat hem bij de bezichtiging met u nakijkt." : "Uw foto’s worden met AI geanalyseerd en daarna door het ontruimingsbedrijf gecontroleerd."}
                 </p>
                 {fout && <p role="alert" className="mt-4 font-semibold text-zwart">{fout}</p>}
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
@@ -299,9 +493,9 @@ export function DemoPrijsindicatie() {
                 {vraag(`Bedankt, ${voornaam}!`)}
                 <p className="text-sm text-slate tabular-nums">Referentienummer 2418 (voorbeeld)</p>
                 <p className="mt-4 text-zwart leading-relaxed">
-                  {naamVan(SITUATIES, situatie)}, {naamVan(WONINGEN, woning).toLowerCase()}. Ongeveer {volume} m³ aan spullen, {oppervlakte} m² volgens het Kadaster (voorbeeld).
+                  {zelf ? `Zelf geteld: ${kommaM3(geteld)} m³ aan spullen${telSpoed ? ", met spoed" : ""}.` : `${naamVan(SITUATIES, situatie)}, ${naamVan(WONINGEN, woning).toLowerCase()}. Ongeveer ${volume} m³ aan spullen, ${oppervlakte} m² volgens het Kadaster (voorbeeld).`}
                 </p>
-                {zekerheid === "onzeker" ? (
+                {!zelf && zekerheid === "onzeker" ? (
                   <div className="mt-6 border-t border-mist pt-6">
                     <p className="font-serif text-[2rem] leading-tight text-zwart">We komen graag eerst kijken</p>
                     <p className="mt-3 text-grijs leading-relaxed">
@@ -315,7 +509,7 @@ export function DemoPrijsindicatie() {
                       {euro(van)} tot {euro(tot)}
                     </p>
                     <p className="mt-3 text-sm text-slate leading-relaxed">
-                      {zekerheid === "zeker" ? "Alle kamers zijn goed in beeld, dus het verschil tussen het laagste en het hoogste bedrag is klein." : "Niet alle kamers zijn goed in beeld, dus het verschil tussen het laagste en het hoogste bedrag is groter."} Dit is geen offerte. De vaste prijs spreken we met u af na de bezichtiging.
+                      {zelf ? "Gebaseerd op wat u zelf heeft geteld. Bovenaan rekenen we wat extra voor wat vaak vergeten wordt, zoals de inhoud van kasten." : zekerheid === "zeker" ? "Alle kamers zijn goed in beeld, dus het verschil tussen het laagste en het hoogste bedrag is klein." : "Niet alle kamers zijn goed in beeld, dus het verschil tussen het laagste en het hoogste bedrag is groter."} Dit is geen offerte. De vaste prijs spreken we met u af na de bezichtiging.
                     </p>
                   </div>
                 )}
@@ -336,7 +530,7 @@ export function DemoPrijsindicatie() {
             )}
             <p className="mt-6 border-t border-mist pt-3 text-center text-sm text-slate">Prijsindicatie-systeem door Brantomics AI</p>
           </div>
-        <p className="mt-3 text-center text-sm text-grijs">Dit is een demo. De AI-schatting en de Kadastergegevens zijn hier nagebootst, de bedragen zijn voorbeelden en er wordt niets verstuurd. Je foto’s blijven in je eigen browser.</p>
+        <p className="mt-3 text-center text-sm text-grijs">Dit is een demo. De AI-schatting en de Kadastergegevens zijn hier nagebootst; bij zelf tellen rekent de demo echt met de m³ per voorwerp, de bedragen zijn voorbeelden en er wordt niets verstuurd. Je foto’s blijven in je eigen browser.</p>
       </section>
 
       <section className="bg-zwart text-bot">
