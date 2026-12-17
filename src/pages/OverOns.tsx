@@ -135,6 +135,9 @@ export function OverOns() {
             </blockquote>
             <figcaption className="mt-6 text-lead text-grijs">Bram &amp; Tom, oprichters Brantomics AI</figcaption>
           </figure>
+          <p className="mt-6 text-lead text-grijs leading-relaxed">
+            Wat we maken, zie je op <Link to="/producten" className={tekstLink}>Producten</Link>.
+          </p>
           <Link to="/contact" className={`${knopPrimair} mt-10`}>
             Maak kennis met ons
           </Link>

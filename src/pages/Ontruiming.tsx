@@ -234,6 +234,9 @@ export function Ontruiming() {
                 <p className="pb-6 text-lead text-grijs leading-relaxed max-w-[56ch]">{v.antwoord}</p>
               </details>
             ))}
+            <p className="py-6 text-lead text-grijs leading-relaxed">
+              Alle producten van Brantomics AI staan op <Link to="/producten" className={tekstLink}>Producten</Link>.
+            </p>
           </div>
         </div>
       </section>

@@ -3,7 +3,7 @@ import { Layout } from "../components/Layout";
 import { SEO } from "../components/SEO";
 import { Veeg } from "../components/Beweging";
 import { UitslagKaart } from "../components/ProductMockups";
-import { Punt, knopPrimair, knopPrimairDonker, knopSecundair, knopSecundairDonker } from "../components/ui";
+import { Punt, knopPrimair, knopPrimairDonker, knopSecundair, knopSecundairDonker, tekstLink } from "../components/ui";
 
 /**
  * Het prijsindicatie-systeem, kort: hoe het op je website komt, wat je klant ziet en wat jij ziet.
@@ -229,6 +229,10 @@ export function Prijsindicatie() {
             </div>
           </div>
         </div>
+        <p data-onthul className="mt-8 text-lead text-grijs leading-relaxed">
+          Voor ontruimers bouwen we meer dan alleen dit: zie{" "}
+          <Link to="/ontruiming" className={tekstLink}>software voor ontruimingsbedrijven</Link>.
+        </p>
       </section>
 
       {/* AFSLUITING */}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Layout, PageHero } from "../components/Layout";
 import { SEO } from "../components/SEO";
@@ -19,6 +20,16 @@ const STAPPEN = [
   { titel: "Uitzoeken.", tekst: "Waar zoeken jouw klanten op? Wat doen concurrenten beter? Wat houdt bezoekers tegen?" },
   { titel: "Doen.", tekst: "Elke maand het werk dat het meeste helpt. Alles wordt gecontroleerd voordat het online gaat, en jij beslist." },
   { titel: "Laten zien.", tekst: "Elke maand zie je de cijfers naast het beginpunt. Ook als het tegenvalt." },
+];
+
+/** Vragen en antwoorden (P4, SEO december 2026). Bewust zonder FAQ-schema en zonder vraag over prijzen. */
+const VRAGEN: { vraag: string; antwoord: ReactNode }[] = [
+  { vraag: "Wat is gevonden worden in AI-zoekmachines?", antwoord: "Gevonden worden in AI-zoekmachines betekent dat AI zoals ChatGPT jouw bedrijf noemt als iemand een vraag stelt. Duidelijke feiten over wie je bent, wat je doet en waar je werkt, op je site en in je profielen, maken dat makkelijker." },
+  { vraag: "Moet ik nog aan SEO doen nu er ChatGPT is?", antwoord: "Ja. Mensen zoeken nog steeds in Google en op de kaart. Voor AI geldt hetzelfde werk: een site die goed te lezen is en gegevens die overal kloppen. Daarom werken we aan Google, de kaart en AI-zoekmachines tegelijk." },
+  { vraag: "Wat doen jullie elke maand?", antwoord: "We meten hoeveel aanvragen, telefoontjes en bezoekers je krijgt. We zoeken uit wat ontbreekt, doen dat werk en laten je zien wat er is veranderd. Alleen aanvragen, telefoontjes en bezoekers tellen als resultaat." },
+  { vraag: "Beloven jullie een plek in Google?", antwoord: "Nee. Een vaste plek bovenaan in Google kan niemand beloven, wij ook niet. Wat we wel doen: uitzoeken wat ontbreekt, dat werk doen, elke maand meten en eerlijke cijfers laten zien." },
+  { vraag: "Voor welke bedrijven werken jullie?", antwoord: <>Voor MKB-bedrijven in heel Nederland. Voor ontruimers hebben we een eigen pagina: <Link to="/ontruiming" className={tekstLink}>software voor ontruimingsbedrijven</Link>.</> },
+  { vraag: "Ik heb nog geen goede site. Wat nu?", antwoord: <>Dan beginnen we daar. Bij Brantomics AI kun je een <Link to="/websites" className={tekstLink}>website laten maken</Link> met foto’s van je eigen werk. Hij gaat pas online na jouw akkoord.</> },
 ];
 
 const NIET = ["Een plek bovenaan beloven", "Nepreviews of gekochte links", "Tientallen bijna gelijke pagina’s per plaats", "Teksten verzinnen over werk dat je niet doet"];
@@ -117,6 +128,37 @@ export function Vindbaarheid() {
               Bekijk de websites
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="bg-creme py-8 md:py-10">
+        <div className="wrap grid lg:grid-cols-12 gap-x-8 gap-y-7">
+          <h2 data-onthul className="lg:col-span-5 text-section">Vragen en antwoorden</h2>
+          <div data-onthul-kinderen className="lg:col-span-7 border-b border-lijn">
+            {VRAGEN.map((v) => (
+              <details key={v.vraag} className="group border-t border-lijn">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 text-title font-semibold transition-colors duration-200 hover:text-groen-mid [&::-webkit-details-marker]:hidden">
+                  {v.vraag}
+                  <span className="relative size-4 shrink-0" aria-hidden="true">
+                    <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-vermiljoen" />
+                    <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-vermiljoen transition-transform duration-200 group-open:rotate-90 group-open:opacity-0" />
+                  </span>
+                </summary>
+                <p className="pb-6 text-lead text-grijs leading-relaxed max-w-[56ch]">{v.antwoord}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap py-8 md:py-10">
+        <div data-onthul className="max-w-[62ch]">
+          <h2 className="text-section mb-5">Wie zijn wij</h2>
+          <p className="text-lead text-grijs leading-relaxed">
+            Brantomics AI VOF is opgericht door Bram van Veldhuisen en Tom Vaessen. Het bedrijf zit in Maarn en staat bij de Kamer van Koophandel onder nummer 42032331. Btw-nummer: NL869394964B01. Brantomics AI bestaat sinds 2026. Meer over ons staat op{" "}
+            <Link to="/over-ons" className={tekstLink}>Over ons</Link>. Vragen? Bel <a href="tel:+31643122575" className={tekstLink}>06-43122575</a> of mail{" "}
+            <a href="mailto:info@brantomicsai.nl" className={tekstLink}>info@brantomicsai.nl</a>.
+          </p>
         </div>
       </section>
 
