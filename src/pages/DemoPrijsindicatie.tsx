@@ -68,6 +68,15 @@ function m3PerStuk(id: string, maat?: Maat) {
   return basis;
 }
 const maatNaam = (m: Maat) => (Array.isArray(m) ? `${m.join(" × ")} cm` : m);
+/** Iets anders toevoegen: een voorwerp dat niet in de lijst staat, met een naam en een grootte (zoals in de echte app). */
+type EigenMaat = "klein" | "middel" | "groot" | "heelgroot" | [number, number, number];
+type Eigen = { cat: string; naam: string; n: number; maat: EigenMaat };
+const EIGEN_MATEN = [["klein", "Klein", 0.2, "zoals een stoel"], ["middel", "Middel", 0.5, "zoals een ladekast"], ["groot", "Groot", 1, "zoals een dressoir"], ["heelgroot", "Heel groot", 2, "zoals een bank"]] as const;
+function m3Eigen(maat: EigenMaat) {
+  if (Array.isArray(maat)) return Math.min(10, Math.max(0.01, Math.round((maat[0] * maat[1] * maat[2]) / 10_000) / 100));
+  return EIGEN_MATEN.find((x) => x[0] === maat)?.[2] ?? 0;
+}
+const eigenMaatNaam = (m: EigenMaat) => (Array.isArray(m) ? `${m.join(" × ")} cm` : (EIGEN_MATEN.find((x) => x[0] === m)?.[1] ?? "").toLowerCase());
 
 /** Voorbeeldtarieven van een ontruimer. */
 const tarieven = { perM3: 75, minimum: 450, spoed: 15, afronden: 50 };
@@ -139,6 +148,10 @@ export function DemoPrijsindicatie() {
   const [maatOpen, setMaatOpen] = useState("");
   const [cm, setCm] = useState({ l: "", b: "", h: "" });
   const [cmFout, setCmFout] = useState(false);
+  const [eigen, setEigen] = useState<Eigen[]>([]);
+  const [eigenOpen, setEigenOpen] = useState("");
+  const [eigenInv, setEigenInv] = useState({ naam: "", maat: "middel", l: "", b: "", h: "" });
+  const [eigenFout, setEigenFout] = useState("");
   const kop = useRef<HTMLHeadingElement>(null);
   const eersteKeer = useRef(true);
   const alleFotos = useRef<string[]>([]);
@@ -158,7 +171,8 @@ export function DemoPrijsindicatie() {
   const zekerheid = compleet === KAMERS.length ? "zeker" : compleet >= 2 ? "twijfel" : "onzeker";
 
   const basis = (WONINGEN.find((w) => w.id === woning)?.m3 ?? 24) * (GROOTTES.find((g) => g.id === grootte)?.factor ?? 1);
-  const geteld = Math.round(Object.entries(telling).reduce((som, [id, n]) => som + n * m3PerStuk(id, maten[id]), 0) * 10) / 10;
+  const geteld = Math.round((Object.entries(telling).reduce((som, [id, n]) => som + n * m3PerStuk(id, maten[id]), 0) + eigen.reduce((som, e) => som + e.n * m3Eigen(e.maat), 0)) * 10) / 10;
+  const catM3 = (c: (typeof CATEGORIEEN)[number]) => c.items.reduce((n, [id]) => n + (telling[id] ?? 0) * m3PerStuk(id, maten[id]), 0) + eigen.reduce((n, e) => n + (e.cat === c.id ? e.n * m3Eigen(e.maat) : 0), 0);
   const zelf = stijl === "tellen";
   const volume = zelf ? geteld : Math.max(4, Math.round(basis * (SITUATIES.find((s) => s.id === situatie)?.factor ?? 1)));
   const stapje = Math.max(1, tarieven.afronden);
@@ -175,6 +189,7 @@ export function DemoPrijsindicatie() {
   function kiesType(id: string) {
     setTelType(id);
     setTelling(id === "leeg" ? {} : { ...(GEMIDDELD[id] ?? {}) });
+    if (id === "leeg") setEigen([]);
     setFout("");
   }
   function wisselStijl(nieuw: "fotos" | "tellen") {
@@ -212,6 +227,30 @@ export function DemoPrijsindicatie() {
     if (!w.every((x) => x >= 5 && x <= 500)) return setCmFout(true);
     zetMaat(id, w as [number, number, number]);
   }
+  function openEigen(cat: string) {
+    setEigenOpen(eigenOpen === cat ? "" : cat);
+    setEigenInv({ naam: "", maat: "middel", l: "", b: "", h: "" });
+    setEigenFout("");
+  }
+  function voegEigenToe(cat: string) {
+    const naam = eigenInv.naam.replace(/\s+/g, " ").trim().slice(0, 60);
+    if (naam.length < 2) return setEigenFout("Vul in wat het is.");
+    let maat: EigenMaat = eigenInv.maat as EigenMaat;
+    if (eigenInv.l || eigenInv.b || eigenInv.h) {
+      const w = [eigenInv.l, eigenInv.b, eigenInv.h].map((x) => Math.round(Number(x)));
+      if (!w.every((x) => x >= 5 && x <= 500)) return setEigenFout("Vul lengte, breedte en hoogte in, elk tussen 5 en 500 cm. Of kies hierboven een grootte.");
+      maat = w as [number, number, number];
+    }
+    if (eigen.length >= 30) return setEigenFout("U kunt maximaal 30 eigen voorwerpen toevoegen. Tel de rest als dozen of losse spullen.");
+    setEigen((x) => {
+      const i = x.findIndex((e) => e.cat === cat && e.naam.toLowerCase() === naam.toLowerCase() && JSON.stringify(e.maat) === JSON.stringify(maat));
+      if (i < 0) return [...x, { cat, naam, n: 1, maat }];
+      return x.map((e, j) => (j === i ? { ...e, n: Math.min(99, e.n + 1) } : e));
+    });
+    setEigenOpen("");
+    setFout("");
+  }
+  const telEigen = (i: number, d: number) => setEigen((x) => x.map((e, j) => (j === i ? { ...e, n: Math.max(0, Math.min(99, e.n + d)) } : e)).filter((e) => e.n > 0));
   const oppervlakte = Math.round(basis * 3.3);
   const voornaam = gegevens.naam.trim().split(" ")[0] || "Anna";
 
@@ -357,11 +396,11 @@ export function DemoPrijsindicatie() {
                       </div>
                     </div>
                     <p className="mt-3 text-sm text-slate">
-                      <span className="font-semibold text-zwart">Tip:</span> is iets groter of kleiner dan normaal? Tik bij dat voorwerp op ‘andere maat’. Hoe preciezer, hoe beter de prijs.
+                      <span className="font-semibold text-zwart">Tip:</span> is iets groter of kleiner dan normaal? Tik bij dat voorwerp op ‘andere maat’. Staat iets er niet bij? Kies onderaan een kamer ‘Iets anders toevoegen’. Hoe preciezer, hoe beter de prijs.
                     </p>
                     <div className="mt-3 grid gap-3">
                       {CATEGORIEEN.map((c) => {
-                        const m3 = c.items.reduce((n, [id]) => n + (telling[id] ?? 0) * m3PerStuk(id, maten[id]), 0);
+                        const m3 = catM3(c);
                         const open = openCat === c.id;
                         return (
                           <div key={c.id} className={`rounded-xl border bg-white transition-colors duration-200 ${open ? "border-zwart" : "border-mist"}`}>
@@ -424,6 +463,61 @@ export function DemoPrijsindicatie() {
                                     </li>
                                   );
                                 })}
+                                {eigen.map((e, i) => e.cat !== c.id ? null : (
+                                  <li key={`eigen-${i}`} className="flex items-center justify-between gap-4 py-3">
+                                    <span className="text-zwart">
+                                      {e.naam}
+                                      <span className="block text-sm text-slate">{kommaM3(m3Eigen(e.maat))} m³ per stuk ({eigenMaatNaam(e.maat)}) · zelf toegevoegd</span>
+                                    </span>
+                                    <span className="flex items-center gap-3">
+                                      <button type="button" aria-label={`Eén minder: ${e.naam}`} onClick={() => telEigen(i, -1)} className="grid size-9 place-items-center rounded-full border border-rand/50 bg-white text-lg leading-none text-zwart transition-colors hover:border-zwart">−</button>
+                                      <span aria-live="polite" className="w-6 text-center font-semibold tabular-nums text-zwart">{e.n}</span>
+                                      <button type="button" aria-label={`Eén meer: ${e.naam}`} onClick={() => telEigen(i, 1)} className="grid size-9 place-items-center rounded-full border border-rand/50 bg-white text-lg leading-none text-zwart transition-colors hover:border-zwart">+</button>
+                                    </span>
+                                  </li>
+                                ))}
+                                <li className="py-3">
+                                  {eigenOpen !== c.id ? (
+                                    <button type="button" aria-expanded={false} onClick={() => openEigen(c.id)} className="min-h-11 rounded-full border border-dashed border-rand/60 bg-white px-4 text-sm font-semibold text-groen-mid transition-colors hover:border-zwart hover:text-zwart">
+                                      + Iets anders toevoegen
+                                    </button>
+                                  ) : (
+                                    <form role="group" aria-label="Iets anders toevoegen" className="rounded-lg bg-mist/40 p-3" onSubmit={(ev) => { ev.preventDefault(); voegEigenToe(c.id); }}>
+                                      <label className="grid gap-1 text-sm font-semibold text-zwart">
+                                        Wat is het?
+                                        <input autoFocus type="text" maxLength={60} autoComplete="off" placeholder="Bijv. hometrainer" value={eigenInv.naam} onChange={(ev) => { setEigenInv((x) => ({ ...x, naam: ev.target.value })); setEigenFout(""); }} className="h-11 rounded-lg border border-rand/40 bg-white px-3 text-base font-normal text-zwart" />
+                                      </label>
+                                      <p className="mt-3 text-sm text-slate">Hoe groot ongeveer?</p>
+                                      <div className="mt-1.5 flex flex-wrap gap-2">
+                                        {EIGEN_MATEN.map(([w, label, m3, uitleg]) => (
+                                          <button
+                                            key={w}
+                                            type="button"
+                                            aria-pressed={!(eigenInv.l || eigenInv.b || eigenInv.h) && eigenInv.maat === w}
+                                            onClick={() => setEigenInv((x) => ({ ...x, maat: w, l: "", b: "", h: "" }))}
+                                            className="min-h-10 rounded-full border border-rand/40 bg-white px-3.5 text-sm font-semibold text-zwart transition-colors hover:border-zwart aria-pressed:border-zwart aria-pressed:bg-zwart aria-pressed:text-bot"
+                                          >
+                                            {label} <span className="font-normal opacity-70">{kommaM3(m3)} m³, {uitleg}</span>
+                                          </button>
+                                        ))}
+                                      </div>
+                                      <p className="mt-3 text-sm text-slate">Of vul de maat precies in, in cm:</p>
+                                      <div className="mt-1.5 flex flex-wrap items-end gap-2">
+                                        {([["l", "Lengte"], ["b", "Breedte"], ["h", "Hoogte"]] as const).map(([k, label]) => (
+                                          <label key={k} className="grid gap-0.5 text-xs text-slate">
+                                            {label}
+                                            <input type="number" inputMode="numeric" min={5} max={500} value={eigenInv[k]} onChange={(ev) => { setEigenInv((x) => ({ ...x, [k]: ev.target.value })); setEigenFout(""); }} className="h-10 w-20 rounded-lg border border-rand/40 bg-white px-2 text-base text-zwart" />
+                                          </label>
+                                        ))}
+                                      </div>
+                                      <div className="mt-3 flex flex-wrap items-center gap-3">
+                                        <button type="submit" className="h-10 rounded-lg border border-zwart bg-white px-4 text-sm font-semibold text-zwart hover:bg-zwart hover:text-bot">Toevoegen</button>
+                                        <button type="button" onClick={() => setEigenOpen("")} className="text-sm text-slate underline underline-offset-2 hover:text-zwart">Annuleren</button>
+                                      </div>
+                                      {eigenFout && <p role="alert" className="mt-2 text-sm font-semibold text-zwart">{eigenFout}</p>}
+                                    </form>
+                                  )}
+                                </li>
                               </ul>
                             )}
                           </div>
@@ -462,7 +556,7 @@ export function DemoPrijsindicatie() {
                     {geteld > 0 && (
                       <ul className="mt-5 border-t border-lijn-donker pt-4 text-sm">
                         {CATEGORIEEN.map((c) => {
-                          const m3 = c.items.reduce((n, [id]) => n + (telling[id] ?? 0) * m3PerStuk(id, maten[id]), 0);
+                          const m3 = catM3(c);
                           return m3 > 0 ? (
                             <li key={c.id} className="flex justify-between gap-3 py-1.5">
                               <span className="text-zilver-licht">{c.naam}</span>
