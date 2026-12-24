@@ -9,6 +9,7 @@ import { Punt, knopPrimair, knopPrimairDonker, knopSecundair, knopSecundairDonke
  * Demo van de prijsindicatie. Er draait hier geen echte AI en er wordt niets verstuurd:
  * foto’s blijven in de browser, het volume en de Kadastergegevens zijn nagebootst.
  * Alleen de controle op te donkere foto’s en de berekening uit de tabel zijn echt.
+ * Elke ruimte heeft een nagebootst aandeel in het volume. Alleen ruimtes met foto’s tellen mee in de prijs.
  */
 
 type Gegevens = { naam: string; email: string; telefoon: string; postcode: string; huisnummer: string };
@@ -32,7 +33,13 @@ const GROOTTES = [
   { id: "groot", naam: "Groot", uitleg: "4 of meer kamers", factor: 1.35 },
   { id: "weet", naam: "Weet ik niet", uitleg: "een schatting is goed", factor: 1.1 },
 ];
-const KAMERS = ["Woonkamer", "Slaapkamer", "Keuken", "Zolder of berging"];
+/** Ruimtes per keuze, met hun aandeel in het volume van de hele woning (samen 1). */
+const RUIMTES: Record<string, [naam: string, deel: number][]> = {
+  woning: [["Woonkamer", 0.35], ["Slaapkamer", 0.25], ["Keuken", 0.15], ["Zolder of berging", 0.25]],
+  opslag: [["Zolder", 0.4], ["Kelder of berging", 0.6]],
+  senior: [["Kamer", 0.8], ["Badkamer en kast", 0.2]],
+};
+const ruimtesVoor = (situatie: string, woning: string) => RUIMTES[situatie === "kelder" ? "opslag" : woning === "senior" ? "senior" : "woning"];
 /**
  * Tweede manier: zelf tellen. Zelfde voorwerpen en m³ per stuk als in de echte app
  * (brantomics-app/bron/lib/inventaris.mjs). De bovenkant ligt 20% hoger voor wat mensen vergeten.
@@ -167,24 +174,28 @@ export function DemoPrijsindicatie() {
   useEffect(() => () => alleFotos.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
   const aantal = (kamer: string) => (voorbeeld[kamer] ? 3 : (fotos[kamer]?.length ?? 0));
-  const compleet = KAMERS.filter((k) => aantal(k) >= 2).length;
-  const zekerheid = compleet === KAMERS.length ? "zeker" : compleet >= 2 ? "twijfel" : "onzeker";
+  const kamers = ruimtesVoor(situatie, woning);
+  const metFotos = kamers.filter(([k]) => aantal(k) > 0);
+  // Zeker: elke ruimte met foto’s heeft er minstens 2. Eén foto laat een deel van de ruimte niet zien.
+  const zekerheid = !metFotos.length ? "onzeker" : metFotos.every(([k]) => aantal(k) >= 2) ? "zeker" : "twijfel";
 
   const basis = (WONINGEN.find((w) => w.id === woning)?.m3 ?? 24) * (GROOTTES.find((g) => g.id === grootte)?.factor ?? 1);
   const geteld = Math.round((Object.entries(telling).reduce((som, [id, n]) => som + n * m3PerStuk(id, maten[id]), 0) + eigen.reduce((som, e) => som + e.n * m3Eigen(e.maat), 0)) * 10) / 10;
   const catM3 = (c: (typeof CATEGORIEEN)[number]) => c.items.reduce((n, [id]) => n + (telling[id] ?? 0) * m3PerStuk(id, maten[id]), 0) + eigen.reduce((n, e) => n + (e.cat === c.id ? e.n * m3Eigen(e.maat) : 0), 0);
   const zelf = stijl === "tellen";
-  const volume = zelf ? geteld : Math.max(4, Math.round(basis * (SITUATIES.find((s) => s.id === situatie)?.factor ?? 1)));
+  const heelVolume = basis * (SITUATIES.find((s) => s.id === situatie)?.factor ?? 1);
+  const kamerM3 = (deel: number) => Math.round(heelVolume * deel * 10) / 10;
+  const volume = zelf ? geteld : Math.round(metFotos.reduce((som, [, deel]) => som + kamerM3(deel), 0) * 10) / 10;
   const stapje = Math.max(1, tarieven.afronden);
   const spoed = (zelf ? telSpoed : situatie === "spoed") ? 1 + tarieven.spoed / 100 : 1;
   const prijs = Math.max(tarieven.minimum, volume * tarieven.perM3 * spoed);
   // Met foto's: marge naar beide kanten, afhankelijk van hoe goed alles in beeld is.
   // Zelf tellen: de onderkant is de telling, de bovenkant 20% erbij voor wat vergeten wordt, plus 10% marge.
   const marge = zekerheid === "zeker" ? 0.1 : 0.22;
-  const van = zelf ? Math.max(tarieven.minimum, Math.round(prijs / stapje) * stapje) : Math.floor((prijs * (1 - marge)) / stapje) * stapje;
+  const van = zelf ? Math.max(tarieven.minimum, Math.round(prijs / stapje) * stapje) : Math.max(tarieven.minimum, Math.floor((prijs * (1 - marge)) / stapje) * stapje);
   const tot = zelf
     ? Math.max(van + stapje, Math.ceil((Math.max(tarieven.minimum, geteld * (1 + TEL_MARGE) * tarieven.perM3 * spoed) * 1.1) / stapje) * stapje)
-    : Math.ceil((prijs * (1 + marge)) / stapje) * stapje;
+    : Math.max(van + stapje, Math.ceil((prijs * (1 + marge)) / stapje) * stapje);
   const TEL_TYPES = [...WONINGEN.map(({ id, naam }) => ({ id, naam })), { id: "opslag", naam: "Zolder of berging" }, { id: "leeg", naam: "Leeg beginnen" }];
   function kiesType(id: string) {
     setTelType(id);
@@ -580,15 +591,15 @@ export function DemoPrijsindicatie() {
               <>
                 {vraag("Foto’s per kamer")}
                 <p className="mb-6 text-grijs leading-relaxed">
-                  Maak per ruimte 2 tot 4 foto’s. Doe het licht aan en houd uw telefoon liggend. Zet geen mensen, papieren of medicijnen in beeld.
+                  Maak per ruimte 2 tot 4 foto’s. Doe het licht aan en houd uw telefoon liggend. Zet geen mensen, papieren of medicijnen in beeld. Alleen ruimtes met foto’s tellen mee in de prijs.
                 </p>
                 <ul className="divide-y divide-mist border-y border-mist">
-                  {KAMERS.map((kamer) => (
+                  {kamers.map(([kamer, deel]) => (
                     <li key={kamer} className="py-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <p className="font-semibold text-zwart">{kamer}</p>
-                          <p className="text-sm text-slate tabular-nums">{aantal(kamer) >= 2 ? `${aantal(kamer)} foto’s, klaar` : `${aantal(kamer)} van minimaal 2 foto’s`}</p>
+                          <p className="text-sm text-slate tabular-nums">{aantal(kamer) >= 2 ? `${aantal(kamer)} foto’s, klaar` : `${aantal(kamer)} van minimaal 2 foto’s`}{aantal(kamer) > 0 && ` · ongeveer ${kommaM3(kamerM3(deel))} m³`}</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                           <button type="button" onClick={() => setVoorbeeld((v) => ({ ...v, [kamer]: !v[kamer] }))} className={tekstLink}>
@@ -611,6 +622,10 @@ export function DemoPrijsindicatie() {
                     </li>
                   ))}
                 </ul>
+                <div role="status" className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-xl bg-zwart px-5 py-4 text-bot">
+                  <span className="font-serif text-[1.75rem] leading-none whitespace-nowrap tabular-nums">{kommaM3(volume)} m³</span>
+                  <span className="font-semibold tabular-nums">{metFotos.length ? `${euro(van)} tot ${euro(tot)}` : "Nog geen foto’s, dus nog geen prijs"}</span>
+                </div>
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
                   {terug(() => { setWoningScherm("grootte"); setStap(2); })}
                   <button type="button" onClick={() => setStap(4)} className={knopPrimair}>
@@ -661,13 +676,13 @@ export function DemoPrijsindicatie() {
                 {vraag(`Bedankt, ${voornaam}!`)}
                 <p className="text-sm text-slate tabular-nums">Referentienummer 2418 (voorbeeld)</p>
                 <p className="mt-4 text-zwart leading-relaxed">
-                  {zelf ? `Zelf geteld: ${kommaM3(geteld)} m³ aan spullen${telSpoed ? ", met spoed" : ""}.` : `${naamVan(SITUATIES, situatie)}, ${naamVan(WONINGEN, woning).toLowerCase()}. Ongeveer ${volume} m³ aan spullen, ${oppervlakte} m² volgens het Kadaster (voorbeeld).`}
+                  {zelf ? `Zelf geteld: ${kommaM3(geteld)} m³ aan spullen${telSpoed ? ", met spoed" : ""}.` : `${naamVan(SITUATIES, situatie)}, ${naamVan(WONINGEN, woning).toLowerCase()}. Ongeveer ${kommaM3(volume)} m³ aan spullen${metFotos.length ? ` (${metFotos.map(([k]) => k.toLowerCase()).join(", ")})` : ""}, ${oppervlakte} m² volgens het Kadaster (voorbeeld).`}
                 </p>
                 {!zelf && zekerheid === "onzeker" ? (
                   <div className="mt-6 border-t border-mist pt-6">
                     <p className="font-serif text-[2rem] leading-tight text-zwart">We komen graag eerst kijken</p>
                     <p className="mt-3 text-grijs leading-relaxed">
-                      Op deze foto’s kunnen we nog geen betrouwbare indicatie geven. Daarom tonen we geen bedrag en plannen we een gratis bezichtiging met u in.
+                      Zonder foto’s kunnen we nog geen betrouwbare indicatie geven. Daarom tonen we geen bedrag en plannen we een gratis bezichtiging met u in.
                     </p>
                   </div>
                 ) : (
@@ -677,7 +692,7 @@ export function DemoPrijsindicatie() {
                       {euro(van)} tot {euro(tot)}
                     </p>
                     <p className="mt-3 text-sm text-slate leading-relaxed">
-                      {zelf ? "Gebaseerd op wat u zelf heeft geteld. Bovenaan rekenen we wat extra voor wat vaak vergeten wordt, zoals de inhoud van kasten." : zekerheid === "zeker" ? "Alle kamers zijn goed in beeld, dus het verschil tussen het laagste en het hoogste bedrag is klein." : "Niet alle kamers zijn goed in beeld, dus het verschil tussen het laagste en het hoogste bedrag is groter."} Dit is geen offerte. De vaste prijs spreken we met u af na de bezichtiging.
+                      {zelf ? "Gebaseerd op wat u zelf heeft geteld. Bovenaan rekenen we wat extra voor wat vaak vergeten wordt, zoals de inhoud van kasten." : zekerheid === "zeker" ? "De ruimtes met foto’s zijn goed in beeld, dus het verschil tussen het laagste en het hoogste bedrag is klein." : "Niet elke ruimte heeft genoeg foto’s, dus het verschil tussen het laagste en het hoogste bedrag is groter."} Dit is geen offerte. De vaste prijs spreken we met u af na de bezichtiging.
                     </p>
                   </div>
                 )}
